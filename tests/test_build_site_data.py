@@ -6,7 +6,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 
 from build_site_data import build  # noqa: E402
-from test_check_data import ALPHA, HEADER, HEADERS, touch_logos, write  # noqa: E402
+from test_check_data import ALPHA, HEADER, HEADERS, SAO_PAULO, touch_logos, write  # noqa: E402
 
 
 def make_data(directory, companies):
@@ -15,6 +15,7 @@ def make_data(directory, companies):
     write(directory, "companies.csv", lines)
     for name in ("claims", "rounds", "fx", "sectors"):
         write(directory, f"{name}.csv", [HEADERS[name]])
+    write(directory, "places.csv", [HEADERS["places"], SAO_PAULO])
 
 
 BETA = "Beta Co.,https://beta.com,II,TRUE,FALSE,site/logos/beta.png,,company-site,https://beta.com/logo.png,"
@@ -112,13 +113,13 @@ class BuildSiteDataTest(unittest.TestCase):
                 "Alpha,long_description,A long story.,https://alpha.com/a,reported,high,",
                 "Alpha,investment_thesis,Why it works.,https://alpha.com/b,estimated,medium,Deduced.",
                 "Alpha,acquisition_year,2024,https://alpha.com/c,reported,high,",
-                "Alpha,hq,\"Sao Paulo, Brazil\",https://alpha.com/d,reported,high,",
+                "Alpha,hq,\"São Paulo, Brazil\",https://alpha.com/d,reported,high,",
             ]
         )
         fields = company["fields"]
         self.assertEqual(fields["investment_thesis"], {"value": "Why it works.", "basis": "estimated", "confidence": "medium", "source": "https://alpha.com/b"})
         self.assertEqual(fields["acquisition_year"]["value"], 2024)
-        self.assertEqual(fields["hq"]["value"], "Sao Paulo, Brazil")
+        self.assertEqual(fields["hq"]["value"], "São Paulo, Brazil")
         self.assertEqual(fields["long_description"]["value"], "A long story.")
 
     def test_list_fields_are_lists_of_fields_in_file_order(self):

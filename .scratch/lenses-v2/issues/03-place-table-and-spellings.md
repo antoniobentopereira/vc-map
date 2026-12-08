@@ -4,11 +4,15 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** ready-for-human
 
-- [ ] Place table added to `data/`, documented in the data model, about 20 rows today
-- [ ] Every Brazilian row has its state
-- [ ] HQ spellings normalized; no two values name the same city
-- [ ] `check_files` tests for each new rule (missing place row, Brazilian row without state, coordinates out of range, duplicate place)
-- [ ] Data check and all tests pass
+- [x] Place table added to `data/`, documented in the data model, about 20 rows today
+- [x] Every Brazilian row has its state
+- [x] HQ spellings normalized; no two values name the same city
+- [x] `check_files` tests for each new rule (missing place row, Brazilian row without state, coordinates out of range, duplicate place)
+- [x] Data check and all tests pass
 - [ ] Owner has checked every row by hand (leave a note in Comments asking for it)
+
+## Comments
+
+**2026-12-08 (agent):** `data/places.csv` holds 23 places, filled by `scripts/fill_places.py` from GeoNames `cities15000.txt` (downloaded 2026-12-08). Eight HQ Claims were respelled: Gatekeeper and Vaas (`Bogota` to `Bogotá`), Dolado and Nomo (`Sao Paulo` to `São Paulo`), Kanastra (`Uberlandia` to `Uberlândia`). `state` is the two-letter code (`SP`), which the `#/place/brazil/sp` address can use directly. Owner: please check every row by hand (city, state, and that the GeoNames page's point sits on the city), then tick the last box and set Status to done. Worth a look: Santiago (Chile's capital, not another Santiago), Rosario (Santa Fe), and New York (GeoNames calls it "New York City"; the row keeps the Claims' "New York").

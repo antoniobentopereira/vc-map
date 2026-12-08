@@ -106,3 +106,15 @@ Columns: `currency, year, rate, source_url`. `rate` is the annual average, in un
 ## sectors.csv
 
 Columns: `sub_sector, sector`. Each sub-sector appears once. `sector` is required: every sub-sector belongs to one of the broader Sectors, grouped here in one place. A new sub-sector needs a Sector when it is added (reuse an existing one where it fits). The Sector list and icons for the Sector Lens are in `site/src/sectors.ts`.
+
+## places.csv
+
+Columns: `city, country, state, latitude, longitude, source_url`. One row per place a company is placed at; the map reads its coordinates from here.
+
+- A row matches the Claim value `City, Country` exactly (`São Paulo` + `Brazil` is `São Paulo, Brazil`). Every `hq` and `hq_at_first_investment` value must have a row, so one city is one place and is spelled one way.
+- `city` and `country` are the spelling the Claims use: GeoNames' name with its accents, and the country in English. A place appears once, even ignoring case and accents.
+- `state` is the Brazilian state's two-letter code for every place in Brazil, and empty everywhere else: AC, AL, AP, AM, BA, CE, DF, ES, GO, MA, MT, MS, MG, PA, PB, PR, PE, PI, RJ, RN, RS, RO, RR, SC, SP, SE, TO.
+- `latitude` (from -90 to 90) and `longitude` (from -180 to 180) are decimal degrees with a dot.
+- `source_url` is the place's GeoNames page (`https://www.geonames.org/<id>`).
+
+To add places, run `python scripts/fill_places.py <cities15000.txt>` (download `cities15000.zip` from `https://download.geonames.org/export/dump/`; no web geocoding service is called). It adds a row for every place-valued Claim without one, taking the most populous GeoNames city of that name in that country, and prints any Claim value that needs respelling. Check each new row by hand (the city, its state and that the point sits on the city) before committing.

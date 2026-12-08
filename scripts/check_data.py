@@ -1,4 +1,4 @@
-"""Check the data files in data/ (companies, claims, rounds, fx, sectors) against docs/data-model.md.
+"""Check the data files in data/ (companies, claims, rounds, fx, sectors, places) against docs/data-model.md.
 
 Usage: python scripts/check_data.py
 Exits with status 1 and prints readable errors if anything is wrong.
@@ -6,6 +6,7 @@ Exits with status 1 and prints readable errors if anything is wrong.
 import csv
 import re
 import sys
+import unicodedata
 from datetime import date
 from pathlib import Path
 from urllib.parse import urlparse
@@ -20,6 +21,14 @@ COMPANY_COLUMNS = [
 ]
 CLAIM_COLUMNS = ["company", "field", "value", "source_url", "basis", "confidence", "note"]
 SECTOR_COLUMNS = ["sub_sector", "sector"]
+PLACE_COLUMNS = ["city", "country", "state", "latitude", "longitude", "source_url"]
+# Claim fields whose value is a place ("City, Country"); each value needs a row in places.csv.
+PLACE_FIELDS = ["hq", "hq_at_first_investment"]
+# The 27 Brazilian federative units, by their two-letter code (the state column; the site's address uses it).
+BRAZILIAN_STATES = [
+    "AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA", "MT", "MS", "MG", "PA",
+    "PB", "PR", "PE", "PI", "RJ", "RN", "RS", "RO", "RR", "SC", "SP", "SE", "TO",
+]
 FX_COLUMNS = ["currency", "year", "rate", "source_url"]
 ROUND_COLUMNS = [
     "company", "year", "type", "reported_amount", "reported_currency", "size_usd", "co_investors",
@@ -219,7 +228,7 @@ def _check_claim_value(field, value):
         return [f"status '{value}' must be one of {', '.join(ALLOWED_STATUS)}"]
     if field == "business_model" and value not in ALLOWED_BUSINESS_MODELS:
         return [f"business_model '{value}' must be one of {', '.join(ALLOWED_BUSINESS_MODELS)}"]
-    if field in ("hq", "hq_at_first_investment") and not CITY_COUNTRY.fullmatch(value):
+    if field in PLACE_FIELDS and not CITY_COUNTRY.fullmatch(value):
         return [f"{field} '{value}' must look like 'City, Country'"]
     if field == "milestone" and not _is_milestone(value):
         return [f"milestone '{value}' must start with a date and a colon, like '2021: ...' or '2021-03: ...'"]
@@ -431,6 +440,63 @@ def _check_rounds_after_founding(rounds, claims, filename="rounds.csv"):
     return errors
 
 
+def fold_accents(text):
+    """Lowercase without accents, so 'Sao Paulo' and 'São Paulo' name the same place."""
+    return "".join(c for c in unicodedata.normalize("NFKD", text) if not unicodedata.combining(c)).casefold()
+
+
+def _place_name(row):
+    """The 'City, Country' value a place row matches, exactly as the Claims spell it."""
+    return f"{row['city']}, {row['country']}"
+
+
+def _in_range(value, limit):
+    """A decimal degree written with a dot, from -limit to limit."""
+    if not re.fullmatch(r"-?\d+(\.\d+)?", value):
+        return False
+    return -limit <= float(value) <= limit
+
+
+def check_places(rows, filename="places.csv"):
+    """One row per place, with coordinates in range; Brazilian rows carry their state."""
+    errors = []
+    seen = {}
+    for row in rows:
+        where = f"{filename} line {row['_line']}"
+        for column in ("city", "country"):
+            if not row[column]:
+                errors.append(f"{where}: {column} is empty")
+        key = fold_accents(_place_name(row))
+        if key in seen:
+            errors.append(f"{where}: duplicate of line {seen[key]} ('{_place_name(row)}'; one row per place)")
+        else:
+            seen[key] = row["_line"]
+        if not is_valid_url(row["source_url"]):
+            errors.append(f"{where}: source_url '{row['source_url']}' is not a valid URL")
+        for column, limit in (("latitude", 90), ("longitude", 180)):
+            if not _in_range(row[column], limit):
+                errors.append(f"{where}: {column} '{row[column]}' must be a number from -{limit} to {limit}")
+        if row["country"] == "Brazil":
+            if not row["state"]:
+                errors.append(f"{where}: Brazilian place '{_place_name(row)}' needs a state (two-letter code like SP)")
+            elif row["state"] not in BRAZILIAN_STATES:
+                errors.append(f"{where}: state '{row['state']}' must be a Brazilian state code like SP")
+        elif row["state"]:
+            errors.append(f"{where}: state is only for Brazilian places (leave it empty for '{_place_name(row)}')")
+    return errors
+
+
+def _check_places_known(claims, places, filename="claims.csv"):
+    """Every place-valued Claim names a row in places.csv, spelled the same way."""
+    known = {_place_name(p) for p in places}
+    return [
+        f"{filename} line {row['_line']}: {row['field']} '{row['value']}' has no row in places.csv "
+        "(add the place there, or use the spelling it already has)"
+        for row in claims
+        if row["field"] in PLACE_FIELDS and CITY_COUNTRY.fullmatch(row["value"]) and row["value"] not in known
+    ]
+
+
 def _read_optional(path, columns):
     """Like _read, but a file that does not exist yet is an empty table."""
     return _read(path, columns) if path.exists() else ([], [])
@@ -451,6 +517,9 @@ def check_files(data=DATA, root=ROOT):
 
     claims, read_errors = _read_optional(data / "claims.csv", CLAIM_COLUMNS)
     errors += read_errors + check_claims(claims, names, sub_sectors=[r["sub_sector"] for r in sectors])
+
+    places, read_errors = _read_optional(data / "places.csv", PLACE_COLUMNS)
+    errors += read_errors + check_places(places) + _check_places_known(claims, places)
 
     rounds, read_errors = _read_optional(data / "rounds.csv", ROUND_COLUMNS)
     errors += read_errors + check_rounds(rounds, names, fx_rows=fx) + _check_rounds_after_founding(rounds, claims)

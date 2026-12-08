@@ -11,6 +11,7 @@ from check_data import (
     ALLOWED_FIELDS,
     ALLOWED_NORTE,
     ALLOWED_STATUS,
+    BRAZILIAN_STATES,
     ROUND_TYPES,
     check_files,
     follow_up_companies,
@@ -25,7 +26,10 @@ HEADERS = {
               "norte_participated,source_url,basis,confidence,note",
     "fx": "currency,year,rate,source_url",
     "sectors": "sub_sector,sector",
+    "places": "city,country,state,latitude,longitude,source_url",
 }
+SAO_PAULO = "São Paulo,Brazil,SP,-23.5475,-46.63611,https://www.geonames.org/3448439"
+MEXICO_CITY = "Mexico City,Mexico,,19.42847,-99.12766,https://www.geonames.org/3530597"
 
 
 def write(directory, name, lines):
@@ -231,7 +235,7 @@ def claim(field, value):
 class ClaimValueTest(Assertions):
     def valid(self, field, *values):
         for value in values:
-            self.assertEqual(run(claims=[claim(field, value)]), [], (field, value))
+            self.assertEqual(run(claims=[claim(field, value)], places=[SAO_PAULO, MEXICO_CITY]), [], (field, value))
 
     def invalid(self, field, value, fragment):
         self.assertOneError(run(claims=[claim(field, value)]), fragment, line=2)
@@ -419,11 +423,49 @@ class DocsMatchCodeTest(unittest.TestCase):
             "status values": ALLOWED_STATUS,
             "business models": ALLOWED_BUSINESS_MODELS,
             "Norte participation values": ALLOWED_NORTE,
+            "Brazilian states": BRAZILIAN_STATES,
         }.items():
             self.assertEqual(undocumented(terms, doc), [], f"{name} missing from docs/data-model.md")
 
     def test_a_missing_term_is_reported(self):
         self.assertEqual(undocumented(["hq", "seed", "series_f_plus"], "`hq` and `seed`"), ["series_f_plus"])
+
+
+class PlacesTest(Assertions):
+    def test_hq_values_with_a_place_row_pass(self):
+        claims = [claim("hq", "São Paulo, Brazil"), claim("hq_at_first_investment", "Mexico City, Mexico")]
+        self.assertEqual(run(claims=claims, places=[SAO_PAULO, MEXICO_CITY]), [])
+
+    def test_hq_without_a_place_row_is_refused(self):
+        for field in ("hq", "hq_at_first_investment"):
+            self.assertOneError(run(claims=[claim(field, "Sao Paulo, Brazil")], places=[SAO_PAULO]),
+                                f"{field} 'Sao Paulo, Brazil' has no row in places.csv", line=2)
+
+    def test_brazilian_row_needs_a_state(self):
+        self.assertOneError(run(places=[SAO_PAULO.replace(",SP,", ",,")]), "Brazilian place 'São Paulo, Brazil' needs a state", line=2)
+        self.assertOneError(run(places=[SAO_PAULO.replace(",SP,", ",XX,")]), "state 'XX'", line=2)
+
+    def test_duplicate_place_is_refused(self):
+        self.assertOneError(run(places=[SAO_PAULO, SAO_PAULO]), "duplicate of line 2 ('São Paulo, Brazil'", line=3)
+        self.assertOneError(run(places=[SAO_PAULO, SAO_PAULO.replace("São Paulo", "são paulo")]), "duplicate of line 2", line=3)
+        self.assertOneError(run(places=[SAO_PAULO, SAO_PAULO.replace("São Paulo", "Sao Paulo")]), "duplicate of line 2", line=3)
+        self.assertEqual(run(places=[MEXICO_CITY, "Mexico City,United States,,0,0,https://www.geonames.org/1"]), [])
+
+    def test_state_only_for_brazil(self):
+        self.assertOneError(run(places=[MEXICO_CITY.replace(",Mexico,,", ",Mexico,CDMX,")]), "state is only for Brazilian places", line=2)
+
+    def test_city_country_and_source(self):
+        self.assertOneError(run(places=[MEXICO_CITY.replace("Mexico City,", ",")]), "city is empty", line=2)
+        self.assertOneError(run(places=[MEXICO_CITY.replace(",Mexico,", ",,")]), "country is empty", line=2)
+        self.assertOneError(run(places=[MEXICO_CITY.replace("https://www.geonames.org/3530597", "geonames")]), "source_url 'geonames'", line=2)
+
+    def test_coordinates_must_be_in_range(self):
+        for lat, lon in (("-90", "-180"), ("90", "180"), ("0", "0")):
+            self.assertEqual(run(places=[f"Somewhere,Chile,,{lat},{lon},https://www.geonames.org/1"]), [], (lat, lon))
+        for lat, lon, bad in (("-90.5", "0", "latitude '-90.5'"), ("91", "0", "latitude '91'"),
+                              ("0", "180.1", "longitude '180.1'"), ("0", "-181", "longitude '-181'"),
+                              ("", "0", "latitude ''"), ("0", "west", "longitude 'west'")):
+            self.assertOneError(run(places=[f"Somewhere,Chile,,{lat},{lon},https://www.geonames.org/1"]), bad, line=2)
 
 
 class RealDataTest(unittest.TestCase):
