@@ -23,3 +23,5 @@
 - **Null Platform:** none found. No readable page names a city; aggregators (Tracxn, CB Insights, PitchBook) say San Francisco or California, which looks like the US incorporation and does not count. The founders came from Mercado Libre and the customers are Argentine, but that is not a city. A founder's LinkedIn profile (through Linked API, once the account is back) is the next place to look.
 
 One new place: Miami, United States (GeoNames 4164138). Owner: please check that row by hand.
+
+**2026-12-08 (owner):** Miami row checked by hand.

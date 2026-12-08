@@ -4,14 +4,14 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-human
+**Status:** done
 
 - [x] Place table added to `data/`, documented in the data model, about 20 rows today
 - [x] Every Brazilian row has its state
 - [x] HQ spellings normalized; no two values name the same city
 - [x] `check_files` tests for each new rule (missing place row, Brazilian row without state, coordinates out of range, duplicate place)
 - [x] Data check and all tests pass
-- [ ] Owner has checked every row by hand (leave a note in Comments asking for it)
+- [x] Owner has checked every row by hand (leave a note in Comments asking for it)
 
 ## Comments
 
