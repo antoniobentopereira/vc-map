@@ -38,7 +38,7 @@ describe("routes", () => {
     expect(parseHash("#/sector/", known)).toEqual({ kind: "lens", id: "sector" });
   });
 
-  it.each(["float", "fund", "sector", "status"])("resolves #/%s once its Lens is built", (id) => {
+  it.each(["float", "fund", "sector", "status", "founding-year"])("resolves #/%s once its Lens is built", (id) => {
     const built: Known = { ...known, lenses: LENSES.filter((l) => l.built).map((l) => l.id) };
     expect(parseHash(`#/${id}`, built)).toEqual({ kind: "lens", id });
   });

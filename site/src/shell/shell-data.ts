@@ -10,7 +10,7 @@ export const LENSES: LensEntry[] = [
   { id: "sector", label: "Sector", built: true },
   { id: "status", label: "Status", built: true },
   { id: "country", label: "Country", built: false },
-  { id: "founding-year", label: "Founding year", built: false },
+  { id: "founding-year", label: "Founding year", built: true },
   { id: "money-raised", label: "Money raised", built: false },
   { id: "employee-count", label: "Employee count", built: false },
   { id: "business-model", label: "Business model", built: false },

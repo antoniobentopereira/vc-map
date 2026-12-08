@@ -4,11 +4,11 @@
 
 **Blocked by:** None (can start immediately). If 01 lands first, adapt to its widened Lens layout input.
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] The Lens layout input carries each company's founding year
-- [ ] Lens layout tests: one slot per year including empty years, columns 2 dots wide, count and year labels, rows on phones that fit the screen width without panning, unknown year slot
-- [ ] Route tests: `#/founding-year` resolves once built
-- [ ] Founding year is enabled in the Lens bar
-- [ ] The busiest year (2021, 21 companies) fits without scrolling at about 1500px
-- [ ] Checked in the browser at about 1500px and 320px
+- [x] The Lens layout input carries each company's founding year
+- [x] Lens layout tests: one slot per year including empty years, columns 2 dots wide, count and year labels, rows on phones that fit the screen width without panning, unknown year slot
+- [x] Route tests: `#/founding-year` resolves once built
+- [x] Founding year is enabled in the Lens bar
+- [x] The busiest year (2021, 21 companies) fits without scrolling at about 1500px (vertically; the desktop axis pans sideways and opens on the newest years, owner's choice)
+- [x] Checked in the browser at about 1500px and 320px

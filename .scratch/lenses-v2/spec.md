@@ -122,10 +122,12 @@ Supporting data work:
 ### Founding year Lens
 - A new histogram layout. Its axis runs from the earliest to the latest `year_founded` (today 2010 to 2026), one slot per year, including years with no companies.
 - Columns are 2 Logo dots wide and fill bottom-up, so 2021's 21 companies stand 11 dots tall.
+- At full dot size the 17 columns need about 2,400px, wider than a 1500px screen. The desktop stage extends to the right and pans with the arrows, opening at the right end on the newest years (owner's choice during the Founding year ticket).
 - Each column's count is drawn above it and its year below it.
 - On phones the axis turns: one row per year, filled from the edge. Rows are as many dots deep as it takes for the longest row to fit the screen width, so nothing pans sideways (owner's choice: at 320px that is 3 deep, 2021's 21 companies 7 dots long).
 - No world events and no month ordering.
-- A company with no `year_founded` would go to an "Unknown" slot at the end. None exists today.
+- A company with no `year_founded` would go to an "Unknown" slot at the end, set a little apart from the axis so it does not read as the next year. None exists today.
+- The count and year labels are drawn as the layout's existing decorations; no separate `axis` field was needed.
 
 ### Place Lens
 - The id, address and bar label change from "country" to "place".
