@@ -143,25 +143,32 @@ describe("Status Lens layout", () => {
   it.each([desktop, phone])("titles one ball per Status group with its count, biggest first", (viewport) => {
     const { decorations } = layoutLens("status", companies, viewport);
     expect(decorations.map((d) => d.text)).toEqual([
-      "Active (independent) · 120",
-      "Active (acquired) · 6",
+      "Active · 120",
+      "Acquired · 7",
       "Stealth · 2",
       "Inactive · 1",
-      "Closed · 1",
     ]);
   });
 
-  it.each([desktop, phone])("puts a closed company that was acquired in Closed, not Active (acquired)", (viewport) => {
+  it.each([desktop, phone])("puts a company that was acquired and then closed in Acquired, not Closed", (viewport) => {
     const { targets, balls } = layoutLens("status", companies, viewport);
-    const closed = balls.find((b) => b.key === "Closed")!;
-    expect(Math.hypot(targets[129]!.x - closed.x, targets[129]!.y - closed.y)).toBeLessThanOrEqual(closed.radius);
+    const acquired = balls.find((b) => b.key === "Acquired")!;
+    expect(Math.hypot(targets[129]!.x - acquired.x, targets[129]!.y - acquired.y)).toBeLessThanOrEqual(acquired.radius);
+    expect(balls.map((b) => b.key)).not.toContain("Closed");
+  });
+
+  it("keeps a closed company with no acquirer in Closed", () => {
+    const shutDown = companies.map((c, i) => (i === 129 ? { ...c, acquirer: undefined } : c));
+    const { balls, decorations } = layoutLens("status", shutDown, desktop);
+    expect(balls.map((b) => b.key)).toContain("Closed");
+    expect(decorations.map((d) => d.text)).toContain("Closed · 1");
   });
 
   it("leaves out a Status group with no companies", () => {
     const allActive = companies.map((c) => ({ ...c, status: "active" as const, acquirer: undefined }));
     const { balls, decorations } = layoutLens("status", allActive, desktop);
-    expect(balls.map((b) => b.key)).toEqual(["Active (independent)"]);
-    expect(decorations.map((d) => d.text)).toEqual(["Active (independent) · 130"]);
+    expect(balls.map((b) => b.key)).toEqual(["Active"]);
+    expect(decorations.map((d) => d.text)).toEqual(["Active · 130"]);
   });
 
   it("lines the balls up in one row on desktop and stacks them in one column on a phone", () => {

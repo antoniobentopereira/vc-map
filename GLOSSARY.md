@@ -57,7 +57,7 @@ Whether a Portfolio company is operating: stealth, active, inactive or closed. B
 _Avoid_: State
 
 **Acquisition**:
-A Portfolio company being bought by another company. Recorded with the acquirer and year, separately from Status, because an acquired company may keep operating. Not the same as an Exit, which is the Firm's own listing.
+A Portfolio company being bought by another company. Recorded with the acquirer and year, separately from Status, because an acquired company may keep operating. Not the same as an Exit, which is the Firm's own listing. The Status Lens shows every acquired company in one Acquired group, even if its brand later closed.
 _Avoid_: Sale, buyout
 
 **Investment thesis**:

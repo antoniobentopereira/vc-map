@@ -10,7 +10,7 @@ The Visualization has three working Lenses (Float, Fund, Sector). The bar alread
 
 Three new Lenses, built in this order: **Status**, then **Founding year**, then **Place**. The Country entry in the bar is renamed to Place.
 
-- **Status** groups the Logo dots into balls: Stealth, Active (independent), Active (acquired), Inactive and Closed, ordered from most companies to fewest.
+- **Status** groups the Logo dots into balls: Stealth, Active, Acquired, Inactive and Closed, ordered from most companies to fewest.
 - **Founding year** stacks the Logo dots into a histogram, one column per year from the oldest to the newest year, with empty years kept as gaps.
 - **Place** is a minimalist line map.
   - It opens on the whole world, then zooms in to the places that hold companies.
@@ -29,10 +29,10 @@ Supporting data work:
 
 1. As a visitor, I want a Status Lens, so that I can see at a glance how many Portfolio companies are still operating.
 2. As a visitor, I want the Logo dots to move from their current places into Status balls when I pick the Lens, so that the change feels continuous with the other Lenses.
-3. As a visitor, I want acquired companies that still operate to sit in their own "Active (acquired)" ball, so that I can tell independent companies from acquired ones.
-4. As a visitor, I want an acquired company that later closed to sit under Closed, so that Status stays truthful about whether it operates.
+3. As a visitor, I want acquired companies to sit in their own "Acquired" ball, so that I can tell independent companies from acquired ones.
+4. As a visitor, I want an acquired company whose brand was later discontinued (Hyperplane) to sit under Acquired, not Closed, so that an acquisition never reads as a failure. (Changed 2026-12-08 by the owner; it was Closed before.)
 5. As a visitor, I want the Status balls ordered from most companies to fewest, so that the biggest group reads first.
-6. As a visitor, I want each ball titled with its group and count (for example "Active (acquired) · 6"), so that I can read the numbers without counting dots.
+6. As a visitor, I want each ball titled with its group and count (for example "Acquired · 7"), so that I can read the numbers without counting dots.
 7. As a visitor, I want a Status group with no companies to be left out, so that I do not see empty balls.
 8. As a visitor on a phone, I want the Status balls stacked in one column, so that the Lens works at 320px.
 9. As a visitor, I want to click any Logo dot in the Status Lens and get its Company card, so that I can learn more about a company in that group.
@@ -111,10 +111,9 @@ Supporting data work:
 ### Status Lens
 - Grouping rule: each company falls into exactly one group.
   - Stealth, Inactive and Closed come straight from Status.
-  - Active splits on Acquisition: "Active (acquired)" when an acquirer is recorded, "Active (independent)" when not.
-  - Status wins over Acquisition, so a closed acquired company (Hyperplane) is Closed.
+  - Acquisition wins over Status: a company with a recorded acquirer is "Acquired", whatever its Status, so Hyperplane (acquired by Nubank, brand discontinued) is Acquired. Every other company goes to its Status: Stealth, Active, Inactive or Closed.
   - Exit plays no part.
-- Today's counts are Active (independent) 120, Active (acquired) 6, Stealth 2, Inactive 1, Closed 1.
+- Today's counts are Active 120, Acquired 7, Stealth 2, Inactive 1 (no Closed ball today).
 - Layout reuses the Sector ball layout: balls sized by count, ordered biggest first, one panning row on desktop and a column on phones. Empty groups are dropped.
 - On phones the 120-dot ball is wider than a 320px screen; the stage widens to fit it and the view pans sideways, opening centered on the column (owner's choice during the Status ticket).
 - Group titles have no icon in v1.
@@ -227,7 +226,7 @@ Supporting data work:
 
 ## Further Notes
 
-- Glossary updated during the grilling session with **Cluster** and **Founding place**. "Active (acquired)" is a Lens group label, not a new Status: the glossary still says being acquired is not a Status.
+- Glossary updated during the grilling session with **Cluster** and **Founding place**. "Acquired" is a Lens group label, not a new Status: the glossary still says being acquired is not a Status.
 - No ADR was written: none of these decisions is hard to reverse.
 - `IDEAS.md` sections 2.1 (Country view), 2.3 (Founding Year view) and 2.5 (Status view) are the parent concepts. This spec settles their open points: the Status rule, and the holding area for unknown HQ.
 - São Paulo city alone holds 73 companies, so the deepest level around it is the densest scene in the project. Check it early in the browser.

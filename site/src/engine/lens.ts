@@ -52,13 +52,13 @@ export function layoutLens(lens: LensId, companies: LensCompany[], viewport: Vie
 /** The Funds, in the order ties keep. */
 const FUNDS: Group[] = [{ name: "Fund I" }, { name: "Fund II" }];
 /** The Status Lens groups, in the order ties keep. They have no icons. */
-const STATUS_GROUPS: Group[] = ["Stealth", "Active (independent)", "Active (acquired)", "Inactive", "Closed"].map((name) => ({ name }));
-const STATUS_LABELS: Record<Exclude<Status, "active">, string> = { stealth: "Stealth", inactive: "Inactive", closed: "Closed" };
+const STATUS_GROUPS: Group[] = ["Stealth", "Active", "Acquired", "Inactive", "Closed"].map((name) => ({ name }));
+const STATUS_LABELS: Record<Status, string> = { stealth: "Stealth", active: "Active", inactive: "Inactive", closed: "Closed" };
 
-/** Status wins over Acquisition: only an active company splits on whether an acquirer is recorded. Exit plays no part. */
+/** Acquisition wins over Status: a company with a recorded acquirer is Acquired, even if its brand later closed
+ *  (Hyperplane), because being bought is an outcome, not a failure. Exit plays no part. */
 function statusGroupOf(c: LensCompany): string {
-  if (c.status === "active") return c.acquirer ? "Active (acquired)" : "Active (independent)";
-  return STATUS_LABELS[c.status];
+  return c.acquirer ? "Acquired" : STATUS_LABELS[c.status];
 }
 
 /** Rough width of a 15px semibold title. */
