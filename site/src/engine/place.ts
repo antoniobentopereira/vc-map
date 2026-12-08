@@ -32,6 +32,8 @@ const GOLDEN_ANGLE = 2.39996;
 const TRAY_TITLE_WIDTH = 120;
 /** Height of a 15px title line. */
 const NAME_HEIGHT = 18;
+/** Clear space between a city's name and any body but its own, at the deepest level, where balls crowd each other. */
+const NAME_GAP = 12;
 /** Room kept clear below the top bar for the breadcrumb (World › Brazil › São Paulo), which the shell draws there below the world. */
 export const CRUMB_BAND = 36;
 /** The smallest box the camera frames, in map units (about 2.5 degrees), so a lone city is not blown up to fill the screen. */
@@ -85,7 +87,7 @@ export type PlaceLayout = LensLayout & { camera: Camera; clusters: Cluster[]; aw
  * (address slugs; an unknown level gives the world).
  * - The world groups companies by country, a country by Brazilian state (Brazil) or by city (elsewhere): one Cluster
  *   per group of 3 or more, Logo dots for the rest.
- * - The deepest level shows every company's Logo dot, scattered around its city's point without overlapping.
+ * - The deepest level shows every company's Logo dot, packed in one round ball per city, the balls pushed apart.
  * - Companies outside the level are "away": they go with their own place under the new camera, and the engine hides them.
  * - Companies with no place sit in an "HQ unknown" tray in the bottom-left corner at every level.
  * The camera frames every group's point and every company in the level.
@@ -126,27 +128,39 @@ export function layoutPlace(companies: LensCompany[], viewport: Viewport, drill:
   const folds = (g: Group) => depth < 2 && g.ids.length >= CLUSTER_MIN;
   const bodyRadius = (g: Group) => (folds(g) ? clusterRadius(g.ids.length, radius) : spiralRadius(g.ids.length, cell, radius));
   const biggest = Math.max(0, ...list.filter((g) => depth === 2 || folds(g)).map(bodyRadius));
-  const camera = frame(atLeast(boundsOf(points), depth ? MIN_SPAN : 0), viewport, Math.max(2 * radius, biggest + radius / 2));
-  const toScreen = (p: Point): Point => ({ x: p.x * camera.k + camera.x, y: p.y * camera.k + camera.y });
-
-  const targets: (Point | null)[] = Array(companies.length).fill(null);
-  const clusters: Cluster[] = [];
-  const decorations: Decoration[] = [];
-  // The tray sits in its corner and does not move; the level's bodies give way to it.
+  const away = companies.flatMap((c, i) => (c.place && !inLevel(c.place) ? [i] : []));
   const unplaced = companies.flatMap((c, i) => (c.place ? [] : [i]));
-  const tray = unplaced.length ? trayOf(unplaced.length, viewport, cell, radius) : undefined;
-  if (tray) {
-    spiral(unplaced, tray, cell, targets);
-    decorations.push({ text: `HQ unknown · ${unplaced.length}`, x: tray.x, y: tray.y - tray.radius - 8 });
-  }
-  const taken: Bounds[] = decorations.map(nameBox);
-  let stageHeight = viewport.height;
 
-  if (depth < 2) {
-    // Each group is a body: a Cluster, or its loose dots packed around its point. Bodies start at their group's point
+  /**
+   * Lay the level out on a stage of `stage`'s size; `apart` says whether no body overlaps another. A stage wider than the
+   * viewport opens centered, and everything stays inside that opening view but a ball wider than it, which overhangs it.
+   */
+  const arrange = (stage: Viewport) => {
+    const scrollLeft = (stage.width - viewport.width) / 2;
+    const view = { ...stage, width: scrollLeft + viewport.width, insets: { ...stage.insets, left: stage.insets.left + scrollLeft } };
+    const camera = frame(atLeast(boundsOf(points), depth ? MIN_SPAN : 0), { ...view, height: viewport.height }, Math.max(2 * radius, biggest + radius / 2));
+    const toScreen = (p: Point): Point => ({ x: p.x * camera.k + camera.x, y: p.y * camera.k + camera.y });
+    const targets: (Point | null)[] = Array(companies.length).fill(null);
+    const clusters: Cluster[] = [];
+    const decorations: Decoration[] = [];
+    // The tray sits in the bottom-left corner of the opening view and does not move; the level's bodies give way to it.
+    const tray = unplaced.length ? trayOf(unplaced.length, view, cell, radius) : undefined;
+    if (tray) {
+      spiral(unplaced, tray, cell, targets);
+      decorations.push({ text: `HQ unknown · ${unplaced.length}`, x: tray.x, y: tray.y - tray.radius - 8 });
+    }
+    const taken: Bounds[] = decorations.map(nameBox);
+    // Each group is a body: a Cluster, or its loose dots packed in a round ball. Bodies start at their group's point
     // and are then pushed apart until none overlaps another (smaller ones give way more).
     const bodies = list.map((g) => ({ ...g, folded: folds(g), ...toScreen(g.point), radius: bodyRadius(g) }));
-    separate(bodies, tray ? [tray] : [], viewport, physics.collidePad);
+    // The tray and its title: the title counts as a circle across its width.
+    const fixed = tray ? [tray, { x: tray.x, y: tray.y - tray.radius - 8 - NAME_HEIGHT / 2, radius: TRAY_TITLE_WIDTH / 2 }] : [];
+    // At the deepest level each city's ball keeps a name line of room around it, so its name fits right beside it.
+    const room = depth === 2 ? NAME_HEIGHT + 4 : 0;
+    const roomy = bodies.map((b) => ({ x: b.x, y: b.y, radius: b.radius + room }));
+    separate(roomy, fixed, view, physics.collidePad);
+    roomy.forEach((r, i) => Object.assign(bodies[i], { x: r.x, y: r.y }));
+    const apart = bodies.every((a, i) => [...bodies.slice(i + 1), ...fixed].every((b) => dist(a, b) >= a.radius + b.radius - 0.5));
     for (const b of bodies) {
       if (b.folded) {
         clusters.push({ key: b.key, label: b.label, count: b.ids.length, x: b.x, y: b.y, radius: b.radius, ids: b.ids });
@@ -154,90 +168,30 @@ export function layoutPlace(companies: LensCompany[], viewport: Viewport, drill:
       } else spiral(b.ids, b, cell, targets);
     }
     // Names go on after every body has its place, biggest first, each clear of the bodies, the tray and the names before it.
-    const obstacles = tray ? [...bodies, tray] : bodies;
     for (const b of [...bodies].sort((p, q) => q.ids.length - p.ids.length)) {
-      const name = nameBeside(b.label, b, obstacles, taken, viewport) ?? nameAt(b.label, b);
+      const name = nameBeside(b.label, b, tray ? [...bodies, tray] : bodies, taken, view, depth === 2 ? NAME_GAP : 0) ?? inside(nameAt(b.label, b), view);
       decorations.push(name);
       taken.push(nameBox(name));
     }
-  } else {
-    // The deepest level: every dot gets its own spot, as near its city's point as the dots already placed allow,
-    // biggest city first. If the free area is too small for them all, the stage grows taller and scrolls.
-    const pitch = 2 * cell;
-    const cities = [...list].sort((p, q) => q.ids.length - p.ids.length);
-    const fixed = tray ? [tray] : [];
-    const starts = cities.map((g) => ({ ...toScreen(g.point), ids: g.ids }));
-    let bottom = viewport.height - viewport.insets.bottom;
-    let spots: Map<number, Point> | null;
-    while (!(spots = scatter(starts, { ...viewport, bottom }, radius, pitch, fixed, taken))) bottom += viewport.height / 4;
-    for (const [id, p] of spots) targets[id] = p;
-    stageHeight = Math.max(viewport.height, bottom + viewport.insets.bottom);
-    // Each city is named beside its dots where that is clear of every dot, the tray and the names before it.
-    const dots: Circle[] = [...spots.values()].map((p) => ({ ...p, radius }));
-    const obstacles = tray ? [...dots, tray] : dots;
-    for (const g of cities) {
-      const own = g.ids.map((id) => spots.get(id)!);
-      const center = centroid(own);
-      const body = { ...center, radius: Math.max(...own.map((p) => dist(p, center))) + radius };
-      const name = nameBeside(g.label, body, obstacles, taken, { ...viewport, height: stageHeight });
-      if (!name) continue;
-      decorations.push(name);
-      taken.push(nameBox(name));
-    }
+    // Companies outside the level go with their own place under the new camera (mostly off the frame); the engine fades them out.
+    for (const i of away) targets[i] = toScreen(at(i));
+    const layout: PlaceLayout = {
+      targets, stageWidth: stage.width, stageHeight: stage.height, scrollLeft, decorations, balls: [], camera, clusters, away, states: brazil,
+      tray: tray && { x: tray.x, y: tray.y },
+    };
+    return { layout, apart };
+  };
+
+  // At the deepest level a city's ball can be wider than the screen (São Paulo's 76 on a phone): the stage then widens
+  // just enough for it and the view pans sideways, opening centered, as the Status Lens does. If the other balls find
+  // no room beside it, the stage grows taller and scrolls.
+  const freeWidth = viewport.width - viewport.insets.left - viewport.insets.right;
+  let stage = { ...viewport, width: viewport.width + Math.max(0, 2 * biggest + radius - freeWidth) };
+  for (let tries = 0; ; tries++) {
+    const { layout, apart } = arrange(stage);
+    if (apart || depth < 2 || tries === 6) return layout;
+    stage = { ...stage, height: Math.round(stage.height + viewport.height / 4) };
   }
-
-  // Companies outside the level go with their own place under the new camera (mostly off the frame); the engine fades them out.
-  const away = companies.flatMap((c, i) => (c.place && !inLevel(c.place) ? [i] : []));
-  for (const i of away) targets[i] = toScreen(at(i));
-  return {
-    targets, stageWidth: viewport.width, stageHeight, scrollLeft: 0, decorations, balls: [], camera, clusters, away, states: brazil,
-    tray: tray && { x: tray.x, y: tray.y },
-  };
-}
-
-/**
- * Place dots one by one, each at the first free spot along a golden-angle spiral out from its city's point: inside the
- * free area (down to `area.bottom`), `pitch` from every dot before it and clear of the fixed circles and boxes (the tray and
- * its title). Null when one finds no room.
- */
-function scatter(
-  cities: (Point & { ids: number[] })[],
-  area: Viewport & { bottom: number },
-  radius: number,
-  pitch: number,
-  fixed: Circle[],
-  boxes: Bounds[],
-): Map<number, Point> | null {
-  const { width, insets, bottom } = area;
-  const x0 = insets.left + radius, x1 = width - insets.right - radius, y0 = insets.top + radius, y1 = bottom - radius;
-  const reach = 2 * Math.hypot(width, bottom);
-  const step = pitch * 0.3;
-  const spots = new Map<number, Point>();
-  // Placed dots by grid cell, one pitch wide, so a candidate checks only the dots in the cells around it.
-  const grid = new Map<string, Point[]>();
-  const cellOf = (p: Point) => [Math.floor(p.x / pitch), Math.floor(p.y / pitch)];
-  const crowded = (p: Point) => {
-    const [cx, cy] = cellOf(p);
-    for (let i = cx - 1; i <= cx + 1; i++) for (let j = cy - 1; j <= cy + 1; j++) if (grid.get(`${i},${j}`)?.some((q) => dist(p, q) < pitch)) return true;
-    return false;
-  };
-  for (const city of cities)
-    for (const id of city.ids) {
-      let spot: Point | undefined;
-      for (let k = 0; !spot; k++) {
-        const d = step * Math.sqrt(k);
-        if (d > reach) return null;
-        const p = { x: city.x + Math.cos(k * GOLDEN_ANGLE) * d, y: city.y + Math.sin(k * GOLDEN_ANGLE) * d };
-        if (p.x < x0 || p.x > x1 || p.y < y0 || p.y > y1) continue;
-        if (crowded(p) || fixed.some((f) => dist(p, f) < f.radius + radius + physics.collidePad)) continue;
-        if (boxes.some((b) => Math.hypot(clamp(p.x, b.x0, b.x1) - p.x, clamp(p.y, b.y0, b.y1) - p.y) < radius + physics.collidePad)) continue;
-        spot = p;
-      }
-      spots.set(id, spot);
-      const key = cellOf(spot).join(",");
-      grid.set(key, [...(grid.get(key) ?? []), spot]);
-    }
-  return spots;
 }
 
 type Circle = Point & { radius: number };
@@ -282,8 +236,8 @@ function separate(circles: Circle[], fixed: Circle[], viewport: Viewport, gap: n
       }),
     );
     for (const c of circles) {
-      c.x = clamp(c.x, insets.left + c.radius, width - insets.right - c.radius);
-      c.y = clamp(c.y, insets.top + c.radius, height - insets.bottom - c.radius);
+      c.x = within(c.x, c.radius, insets.left, width - insets.right);
+      c.y = within(c.y, c.radius, insets.top, height - insets.bottom);
     }
     if (!moved) return;
   }
@@ -301,11 +255,18 @@ const nameBox = (d: Decoration): Bounds => {
 /** A name right below a body. */
 const nameAt = (text: string, body: Circle): Decoration => ({ text, x: body.x, y: body.y + body.radius + 4 + NAME_HEIGHT });
 
+/** A name moved sideways, if need be, to lie inside the free area. */
+function inside(d: Decoration, viewport: Viewport): Decoration {
+  const w = nameWidth(d.text) / 2;
+  return { ...d, x: clamp(d.x, viewport.insets.left + w, viewport.width - viewport.insets.right - w) };
+}
+
 /**
  * A place's name beside its body: below it, else above, right or left, whichever first stays inside the free area,
- * off every body and off every name already placed; undefined when none does.
+ * off every name already placed and off every body, `clearance` px clear of the others so it reads as its own body's name
+ * (without the gap where none has room); undefined when none does.
  */
-function nameBeside(text: string, body: Circle, bodies: Circle[], taken: Bounds[], viewport: Viewport): Decoration | undefined {
+function nameBeside(text: string, body: Circle, bodies: Circle[], taken: Bounds[], viewport: Viewport, clearance = 0): Decoration | undefined {
   const { width, height, insets } = viewport;
   const w = nameWidth(text), gap = 4;
   const spots: Decoration[] = [
@@ -314,18 +275,20 @@ function nameBeside(text: string, body: Circle, bodies: Circle[], taken: Bounds[
     { text, x: body.x + body.radius + gap + w / 2, y: body.y + NAME_HEIGHT / 2 },
     { text, x: body.x - body.radius - gap - w / 2, y: body.y + NAME_HEIGHT / 2 },
   ];
-  const clear = (d: Decoration) => {
+  const clear = (gap: number) => (d: Decoration) => {
     const box = nameBox(d);
     return (
       box.x0 >= insets.left && box.x1 <= width - insets.right && box.y0 >= insets.top && box.y1 <= height - insets.bottom &&
-      bodies.every((c) => Math.hypot(clamp(c.x, box.x0, box.x1) - c.x, clamp(c.y, box.y0, box.y1) - c.y) >= c.radius) &&
+      bodies.every((c) => Math.hypot(clamp(c.x, box.x0, box.x1) - c.x, clamp(c.y, box.y0, box.y1) - c.y) >= c.radius + (c === body ? 0 : gap)) &&
       taken.every((t) => box.x1 <= t.x0 || t.x1 <= box.x0 || box.y1 <= t.y0 || t.y1 <= box.y0)
     );
   };
-  return spots.find(clear);
+  return spots.find(clear(clearance)) ?? spots.find(clear(0));
 }
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+/** A circle's center kept inside [lo, hi] along one axis; centered there if the circle is wider than the span. */
+const within = (v: number, r: number, lo: number, hi: number) => (hi - lo < 2 * r ? (lo + hi) / 2 : clamp(v, lo + r, hi - r));
 
 /** A Cluster's radius grows with the square root of its count, starting a little bigger than a Logo dot. */
 const clusterRadius = (count: number, dotRadius: number) => dotRadius * (0.6 + 0.25 * Math.sqrt(count));

@@ -14,7 +14,8 @@
 
 **Decisions taken while building (for the owner to confirm):**
 - The breadcrumb shows only below the world level (World › Brazil …); at the world there is nothing to go back to.
-- São Paulo city now holds 76 (81 in the state). They do not fit a 320px screen, so at that level on a phone the stage grows taller and scrolls vertically, as the Status Lens's wide ball does sideways. The map itself still never pans or zooms by hand.
+- The deepest level packs each city's dots into one round ball (as the Fund, Sector and Status Lenses do), starting at the city's point; the balls are then pushed apart, each named right beside it. (The first try scattered dots greedily round each point; the owner found São Paulo unreadable.)
+- São Paulo city now holds 76 (81 in the state); its ball is 356px wide on a phone. As in the Status Lens, the stage widens just enough and the view pans sideways, opening centered; the other cities stay in the opening view, and the stage grows taller when they need room. The map itself still never pans or zooms by hand.
 - Companies outside the current level are "away": they move with their own place under the new camera and fade out (none is destroyed).
 - Any place that holds companies has an address, even one not reached by clicking (`#/place/france`).
 - In Place, a click on empty map with a Company card open closes the card first.

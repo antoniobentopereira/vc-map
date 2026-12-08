@@ -540,8 +540,9 @@ describe("Place Lens layout: drill-down", () => {
     expect(own).toHaveLength(81);
     expect(away).toHaveLength(placed.filter((c) => c.place).length - 81);
     const r = radiusOf(viewport);
+    // Packed like every ball Lens: targets nearly a dot apart (the collision force spreads them the last few px).
     const spots = own.map((i) => targets[i]!);
-    spots.forEach((a, i) => spots.slice(i + 1).forEach((b) => expect(dist(a, b)).toBeGreaterThanOrEqual(2 * r)));
+    spots.forEach((a, i) => spots.slice(i + 1).forEach((b) => expect(dist(a, b)).toBeGreaterThanOrEqual(1.8 * r)));
     for (const p of spots) {
       expect(p.x - r).toBeGreaterThanOrEqual(0);
       expect(p.x + r).toBeLessThanOrEqual(stageWidth);
@@ -554,6 +555,28 @@ describe("Place Lens layout: drill-down", () => {
       return { x: ps.reduce((a, p) => a + p.x, 0) / ps.length, y: ps.reduce((a, p) => a + p.y, 0) / ps.length };
     };
     if (viewport === desktop) expect(mid(CAMPINAS).x).toBeLessThan(mid(SP).x); // Campinas lies west of São Paulo
+  });
+
+  it.each([desktop, phone])("packs each São Paulo city's dots into one round ball of its own, named right beside it", (viewport) => {
+    const { targets, decorations } = layoutLens("place", placed, viewport, ["brazil", "sp"]);
+    const r = radiusOf(viewport);
+    const cities = [SP, BARUERI, CAMPINAS, SJC];
+    const balls = cities.map((place) => {
+      const ps = placed.flatMap((c, i) => (c.place === place ? [targets[i]!] : []));
+      const center = { x: ps.reduce((a, p) => a + p.x, 0) / ps.length, y: ps.reduce((a, p) => a + p.y, 0) / ps.length };
+      return { place, ps, center, radius: Math.max(...ps.map((p) => dist(p, center))) + r };
+    });
+    // Round and compact: São Paulo's 76 dots reach no further than a tightly packed disc of 76 would.
+    const sp = balls[0];
+    expect(sp.radius).toBeLessThan(Math.sqrt(76 / 0.75) * (r + 4) + r);
+    // No ball reaches into another, so each city's dots read as its own group.
+    balls.forEach((a, i) => balls.slice(i + 1).forEach((b) => expect(dist(a.center, b.center), `${a.place.city} into ${b.place.city}`).toBeGreaterThanOrEqual(a.radius + b.radius - r)));
+    // Each city's name sits right by its ball.
+    for (const b of balls) {
+      const d = decorations.find((x) => x.text === b.place.city)!;
+      expect(d, b.place.city).toBeDefined();
+      expect(dist({ x: d.x, y: d.y - 9 }, b.center), b.place.city).toBeLessThan(b.radius + b.place.city.length * 4 + 30);
+    }
   });
 
   it.each([desktop, phone])("keeps the São Paulo dots off the HQ-unknown tray and its title", (viewport) => {
@@ -570,8 +593,9 @@ describe("Place Lens layout: drill-down", () => {
 
   it.each([desktop, phone])("frames each level's companies, zooming in at every step", (viewport) => {
     const zooms = [[], ["brazil"], ["brazil", "sp"]].map((level) => {
-      const { camera } = layoutLens("place", placed, viewport, level);
-      const { width, height, insets } = viewport;
+      // On a phone São Paulo's ball widens the stage (the view pans), so the frame is the stage's.
+      const { camera, stageWidth: width } = layoutLens("place", placed, viewport, level);
+      const { height, insets } = viewport;
       for (const c of placed.filter((c) => c.place && (level.length < 1 || c.place.country === "Brazil") && (level.length < 2 || c.place.state === "SP"))) {
         const p = project(c.place!.lon, c.place!.lat);
         const x = p.x * camera!.k + camera!.x, y = p.y * camera!.k + camera!.y;
