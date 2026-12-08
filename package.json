@@ -1,0 +1,13 @@
+{
+  "name": "vc-map-root",
+  "private": true,
+  "description": "Forwards the site's npm scripts, so they also run from the repo root. The site lives in site/.",
+  "scripts": {
+    "dev": "npm --prefix site run dev",
+    "test": "npm --prefix site run test",
+    "typecheck": "npm --prefix site run typecheck",
+    "data": "npm --prefix site run data",
+    "build": "npm --prefix site run build",
+    "sync": "npm --prefix site run sync"
+  }
+}

@@ -7,7 +7,7 @@ Status: data gathering. The roster of about 130 portfolio companies and their lo
 
 ## Running instructions
 
-Node lives in `C:\Program Files\nodejs`; in PowerShell use `npm.cmd`. Run the `npm` commands from `site/`.
+Node lives in `C:\Program Files\nodejs`; in PowerShell use `npm.cmd`. Run the `npm` commands from `site/`, or from the repo root (its `package.json` forwards them to `site/`).
 
 **Develop** (all work happens here, never in `mysite`):
 
