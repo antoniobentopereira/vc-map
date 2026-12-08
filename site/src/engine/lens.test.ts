@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { layoutLens, type LensCompany, type Viewport } from "./lens";
+import { layoutLens, type LensCompany, type Status, type Viewport } from "./lens";
 import { SECTORS } from "../sectors";
 
 const insets = { top: 0, right: 0, bottom: 0, left: 0 };
 const sizes = [22, 19, 14, 14, 10, 10, 8, 8, 7, 7, 4, 4, 3]; // the real Sector counts
 const sectorOf = (i: number) => SECTORS[sizes.findIndex((_, s) => i < sizes.slice(0, s + 1).reduce((a, b) => a + b, 0))].name;
 // The real Status mix: 6 acquired and still active, 2 in stealth, 1 inactive, and 1 closed after being acquired (Hyperplane).
-const statusOf = (i: number) => (i < 126 ? "active" : i < 128 ? "stealth" : i === 128 ? "inactive" : "closed");
+const statusOf = (i: number): Status => (i < 126 ? "active" : i < 128 ? "stealth" : i === 128 ? "inactive" : "closed");
 const acquirerOf = (i: number) => (i >= 120 && i < 126) || i === 129 ? "Acquirer" : undefined;
 const companies: LensCompany[] = Array.from({ length: 130 }, (_, i) => ({
   fund: i < 79 ? "I" : "II",
@@ -139,7 +139,7 @@ describe("Status Lens layout", () => {
   });
 
   it("leaves out a Status group with no companies", () => {
-    const allActive = companies.map((c) => ({ ...c, status: "active", acquirer: undefined }));
+    const allActive = companies.map((c) => ({ ...c, status: "active" as const, acquirer: undefined }));
     const { balls, decorations } = layoutLens("status", allActive, desktop);
     expect(balls.map((b) => b.key)).toEqual(["Active (independent)"]);
     expect(decorations.map((d) => d.text)).toEqual(["Active (independent) · 130"]);
@@ -161,5 +161,12 @@ describe("Status Lens layout", () => {
       expect(b.x - b.radius).toBeGreaterThanOrEqual(phone.insets.left);
       expect(b.x + b.radius).toBeLessThanOrEqual(stageWidth - phone.insets.right);
     }
+  });
+
+  it("opens a widened phone stage centered on its column, and a desktop row at its left end", () => {
+    const tall = layoutLens("status", companies, phone);
+    expect(tall.scrollLeft + phone.width / 2).toBeCloseTo(tall.balls[0].x);
+    expect(layoutLens("sector", companies, { ...desktop, width: 1000 }).scrollLeft).toBe(0);
+    expect(layoutLens("float", companies, phone).scrollLeft).toBe(0);
   });
 });

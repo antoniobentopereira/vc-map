@@ -11,6 +11,7 @@ import type { Insets, LensId } from "./engine/lens";
 import { hashOf, parseHash, type Route } from "./routes";
 import { LENSES, VIEWS } from "./shell/shell-data";
 import { nav } from "./shell/nav.svelte";
+import { engineCompanyOf } from "./engine-data";
 
 // Logo files live in site/logos/ (circles in site/logos/circles/); Vite hashes and copies them into the build with relative URLs.
 const logoUrls = import.meta.glob<string>(["../logos/*", "../logos/circles/*"], { eager: true, query: "?url", import: "default" });
@@ -106,7 +107,7 @@ new ResizeObserver(fit).observe(host);
 
 await document.fonts.load('600 15px "Bricolage Grotesque"').catch(() => {});
 await engine.init(host);
-await engine.load(data.companies.map((c) => ({ slug: c.slug, name: c.name, logoUrl: logoUrl(c.logo), fund: c.fund, sector: String(c.fields.sector?.value ?? ""), status: String(c.fields.status?.value ?? ""), acquirer: c.fields.acquirer?.value })));
+await engine.load(data.companies.map((c) => engineCompanyOf(c, logoUrl(c.logo))));
 ready = true;
 fit();
 {
