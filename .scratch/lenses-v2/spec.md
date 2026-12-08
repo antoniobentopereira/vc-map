@@ -123,7 +123,7 @@ Supporting data work:
 - A new histogram layout. Its axis runs from the earliest to the latest `year_founded` (today 2010 to 2026), one slot per year, including years with no companies.
 - Columns are 2 Logo dots wide and fill bottom-up, so 2021's 21 companies stand 11 dots tall.
 - Each column's count is drawn above it and its year below it.
-- On phones the axis turns: one row per year, filled from the edge.
+- On phones the axis turns: one row per year, filled from the edge. Rows are as many dots deep as it takes for the longest row to fit the screen width, so nothing pans sideways (owner's choice: at 320px that is 3 deep, 2021's 21 companies 7 dots long).
 - No world events and no month ordering.
 - A company with no `year_founded` would go to an "Unknown" slot at the end. None exists today.
 
