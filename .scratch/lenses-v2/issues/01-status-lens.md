@@ -4,12 +4,12 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] The Lens layout input carries each company's Status group, derived from Status and acquirer in the site data
-- [ ] Lens layout tests: titles and counts in biggest-first order, a closed acquired company lands in Closed, empty groups are absent, one row on desktop and one column on phones
-- [ ] Route tests: `#/status` resolves once the Lens is built
-- [ ] Status is enabled in the Lens bar
-- [ ] About panel line about Estimated values in Lens groupings
-- [ ] Today's counts show: Active (independent) 120, Active (acquired) 6, Stealth 2, Inactive 1, Closed 1
-- [ ] Checked in the browser at about 1500px and 320px
+- [x] The Lens layout input carries each company's Status and acquirer from the site data, and the layout derives the Status group (spec updated)
+- [x] Lens layout tests: titles and counts in biggest-first order, a closed acquired company lands in Closed, empty groups are absent, one row on desktop and one column on phones
+- [x] Route tests: `#/status` resolves once the Lens is built
+- [x] Status is enabled in the Lens bar
+- [x] About panel line about Estimated values in Lens groupings
+- [x] Today's counts show: Active (independent) 120, Active (acquired) 6, Stealth 2, Inactive 1, Closed 1
+- [x] Checked in the browser at about 1500px and 320px

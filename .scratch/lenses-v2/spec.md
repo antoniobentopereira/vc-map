@@ -116,6 +116,7 @@ Supporting data work:
   - Exit plays no part.
 - Today's counts are Active (independent) 120, Active (acquired) 6, Stealth 2, Inactive 1, Closed 1.
 - Layout reuses the Sector ball layout: balls sized by count, ordered biggest first, one panning row on desktop and a column on phones. Empty groups are dropped.
+- On phones the 120-dot ball is wider than a 320px screen; the stage widens to fit it and the view pans sideways, opening centered on the column (owner's choice during the Status ticket).
 - Group titles have no icon in v1.
 
 ### Founding year Lens
@@ -151,7 +152,7 @@ Supporting data work:
 - **Engine:** the engine gains a camera (a transform for the map, Clusters and dot targets) and the ability to show dots folded into a Cluster. Every Logo dot still exists in every Lens; none is created or destroyed. The engine interface stays small (ADR 0014): the Lens layout says what to show and where, and the engine animates it.
 
 ### Lens layout interface
-- The layout input for each company grows: `{ fund, sector, statusGroup, yearFounded, place }`. `place` is either nothing (unplaced) or `{ country, state?, city, lat, lon }`.
+- The layout input for each company grows: `{ fund, sector, status, acquirer, yearFounded, place }`. Status and acquirer go in as stored, and the layout applies the Status rule, so its tests cover the rule (Status ticket). `place` is either nothing (unplaced) or `{ country, state?, city, lat, lon }`.
 - Place is the only Lens whose layout takes a **drill level**: world, a country, or a country plus a state or city.
 - The layout output gains optional fields, used only by Place:
   - `clusters`: each with place key, label, count, position, radius, and the indices of the dots it holds.

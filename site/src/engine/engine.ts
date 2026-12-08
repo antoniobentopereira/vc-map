@@ -5,9 +5,9 @@ import { Application, Assets, Circle, Container, Graphics, Rectangle, Sprite, Te
 import { forceCollide, forceSimulation, type Simulation, type SimulationNodeDatum } from "d3-force";
 import { dot, physics, tokens } from "./config";
 import { drawIcon } from "./icons";
-import { deviceOf, layoutLens, type Decoration, type Insets, type LensId, type Point, type Viewport } from "./lens";
+import { deviceOf, layoutLens, type Decoration, type Insets, type LensCompany, type LensId, type Point, type Viewport } from "./lens";
 
-export type EngineCompany = { slug: string; name: string; logoUrl: string; fund: string; sector: string };
+export type EngineCompany = LensCompany & { slug: string; name: string; logoUrl: string };
 
 type Node = SimulationNodeDatum & {
   company: EngineCompany;
@@ -213,6 +213,8 @@ export class Engine {
       this.stageWidthPx = width;
       this.stageHeightPx = height;
       this.app.renderer.resize(width, height);
+      // A phone column widened for a big ball opens centered; a desktop row opens on its biggest ball, at the left.
+      if (deviceOf(this.viewport) === "phone" && width > this.host.clientWidth) this.host.scrollTo({ left: (width - this.host.clientWidth) / 2 });
       this.host.dispatchEvent(new Event("stagesize")); // the shell's pan arrows listen for this
     };
     if (delayShrink && (height < this.stageHeightPx || width < this.stageWidthPx)) {

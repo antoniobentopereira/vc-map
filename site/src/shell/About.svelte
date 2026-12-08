@@ -38,6 +38,9 @@
       reported range or an inference from a related fact) and a <strong>Confidence</strong> (how far
       to trust it: high, medium or low). Both show next to the value, with a link to the Source.
     </p>
+    <p>
+      Lens groupings use Estimated values too, so a company can sit in a group because of a deduced value.
+    </p>
   </div>
 </div>
 

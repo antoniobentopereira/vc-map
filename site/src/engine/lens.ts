@@ -1,7 +1,7 @@
 import { dot, PHONE_BREAKPOINT, physics } from "./config";
 import { SECTORS } from "../sectors";
 
-export type LensId = "float" | "fund" | "sector";
+export type LensId = "float" | "fund" | "sector" | "status";
 export type Point = { x: number; y: number };
 export type Insets = { top: number; right: number; bottom: number; left: number };
 export type Viewport = { width: number; height: number; insets: Insets };
@@ -10,8 +10,8 @@ export type Device = "desktop" | "phone";
 export type Decoration = { text: string; x: number; y: number; /** Name of a line icon drawn above the title. */ icon?: string };
 /** A ball of dots: its center and radius, for the engine's benefit and for tests. */
 export type Ball = { key: string; x: number; y: number; radius: number };
-/** What a Lens needs to know about a company. */
-export type LensCompany = { fund: string; sector: string };
+/** What a Lens needs to know about a company: Status as stored (active, stealth, inactive, closed) and its acquirer, if any. */
+export type LensCompany = { fund: string; sector: string; status: string; acquirer?: string };
 
 export type LensLayout = {
   /** One target per Logo dot, in company order; null means the dot is left to drift (Float). */
@@ -34,9 +34,21 @@ export function layoutLens(lens: LensId, companies: LensCompany[], viewport: Vie
     case "fund":
       return layoutBalls(companies.map((c) => c.fund), (key) => `Fund ${key}`, viewport);
     case "sector":
-      return layoutSector(companies.map((c) => c.sector), viewport);
+      return layoutGroups(companies.map((c) => c.sector), SECTORS.map((s) => s.name), viewport, (g) => SECTORS.find((s) => s.name === g)?.icon);
+    case "status":
+      return layoutGroups(companies.map(statusGroupOf), STATUS_GROUPS, viewport);
   }
 }
+
+/** The Status Lens groups, in the order ties keep. */
+const STATUS_GROUPS = ["Stealth", "Active (independent)", "Active (acquired)", "Inactive", "Closed"];
+
+/** Status wins over Acquisition: only an active company splits on whether an acquirer is recorded. Exit plays no part. */
+function statusGroupOf(c: LensCompany): string {
+  if (c.status === "active") return c.acquirer ? "Active (acquired)" : "Active (independent)";
+  return STATUS_LABELS[c.status] ?? c.status;
+}
+const STATUS_LABELS: Record<string, string> = { stealth: "Stealth", inactive: "Inactive", closed: "Closed" };
 
 /** One ball per group, side by side on a wide viewport and stacked on a tall one; dots on a sunflower spiral. */
 function layoutBalls(keys: string[], title: (key: string) => string, viewport: Viewport): LensLayout {
@@ -72,12 +84,14 @@ const TITLE_BLOCK = 54;
 /** Empty space kept at each side of a packed stage. */
 const SIDE_MARGIN = 24;
 const GOLDEN_ANGLE = 2.39996;
+/** Empty space kept at each side of a phone stage widened for a big ball. */
+const PHONE_SIDE_MARGIN = 8;
 
 /**
- * One ball per Sector, sized by its company count. A wide viewport lines the balls up in one row (the stage
- * extends right and pans when the row is wider than the screen); a phone stacks them in one column on a taller stage.
+ * One ball per group (a Sector, a Status group), sized by its company count; empty groups are left out. A wide viewport lines the balls up in one row (the stage
+ * extends right and pans when the row is wider than the screen); a phone stacks them in one column on a taller stage (and a wider one when a ball is wider than the screen).
  */
-function layoutSector(keys: string[], viewport: Viewport): LensLayout {
+function layoutGroups(keys: string[], known: readonly string[], viewport: Viewport, icon: (group: string) => string | undefined = () => undefined): LensLayout {
   const { width, height, insets } = viewport;
   const W = width - insets.left - insets.right;
   const H = height - insets.top - insets.bottom;
@@ -85,10 +99,9 @@ function layoutSector(keys: string[], viewport: Viewport): LensLayout {
   const radius = phone ? dot.radiusPhone : dot.radiusDesktop;
   const cell = radius + physics.collidePad;
   const gap = phone ? cell : cell * 1.4;
-  const known: readonly string[] = SECTORS.map((s) => s.name);
   const groups = [...known.filter((k) => keys.includes(k)), ...new Set(keys.filter((k) => !known.includes(k)))];
   const members = new Map(groups.map((g) => [g, keys.flatMap((k, i) => (k === g ? [i] : []))]));
-  groups.sort((a, b) => members.get(b)!.length - members.get(a)!.length); // biggest first (stable, so ties keep Sector order)
+  groups.sort((a, b) => members.get(b)!.length - members.get(a)!.length); // biggest first (stable, so ties keep the known order)
   /** Width a ball and its title need side by side (the 15px semibold title is often wider than the ball). */
   const blockWidth = (g: string, scale: number) =>
     Math.max(2 * ballRadius(members.get(g)!.length, scale), `${g} · ${members.get(g)!.length}`.length * 7.8 + 6);
@@ -100,15 +113,18 @@ function layoutSector(keys: string[], viewport: Viewport): LensLayout {
   let contentHeight: number;
   let stageW = W;
   if (phone) {
+    // One column. A ball wider than the screen widens the stage, and the view pans sideways.
+    const widest = Math.max(...groups.map((g) => ballRadius(members.get(g)!.length, 1)));
+    stageW = Math.max(W, 2 * widest + 2 * PHONE_SIDE_MARGIN);
     let y = 0;
     for (const g of groups) {
       const r = ballRadius(members.get(g)!.length, 1);
-      centers.set(g, { x: W / 2, y: y + TITLE_BLOCK + r });
+      centers.set(g, { x: stageW / 2, y: y + TITLE_BLOCK + r });
       y += TITLE_BLOCK + 2 * r + gap;
     }
     contentHeight = y - gap;
   } else {
-    // One row, biggest Sector on the left. If that is wider than the screen the stage extends to
+    // One row, biggest group on the left. If that is wider than the screen the stage extends to
     // the right and the view pans. The balls share one center line, the tallest one with its title centered vertically.
     const row = groups;
     const widths = row.map((g) => blockWidth(g, 1));
@@ -138,7 +154,7 @@ function layoutSector(keys: string[], viewport: Viewport): LensLayout {
     });
     const r = ballRadius(ids.length, scale);
     balls.push({ key: g, x: cx, y: cy, radius: r });
-    decorations.push({ text: `${g} · ${ids.length}`, x: cx, y: cy - r - 8, icon: SECTORS.find((s) => s.name === g)?.icon });
+    decorations.push({ text: `${g} · ${ids.length}`, x: cx, y: cy - r - 8, icon: icon(g) });
   }
   const stageHeight = phone ? Math.max(height, insets.top + contentHeight + insets.bottom + gap) : Math.max(height, insets.top + contentHeight + insets.bottom);
   return { targets, stageHeight, stageWidth: stageW + insets.left + insets.right, decorations, balls };

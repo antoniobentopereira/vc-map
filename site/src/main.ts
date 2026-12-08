@@ -106,7 +106,7 @@ new ResizeObserver(fit).observe(host);
 
 await document.fonts.load('600 15px "Bricolage Grotesque"').catch(() => {});
 await engine.init(host);
-await engine.load(data.companies.map((c) => ({ slug: c.slug, name: c.name, logoUrl: logoUrl(c.logo), fund: c.fund, sector: String(c.fields.sector?.value ?? "") })));
+await engine.load(data.companies.map((c) => ({ slug: c.slug, name: c.name, logoUrl: logoUrl(c.logo), fund: c.fund, sector: String(c.fields.sector?.value ?? ""), status: String(c.fields.status?.value ?? ""), acquirer: c.fields.acquirer?.value })));
 ready = true;
 fit();
 {

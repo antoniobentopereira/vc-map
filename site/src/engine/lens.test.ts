@@ -5,7 +5,15 @@ import { SECTORS } from "../sectors";
 const insets = { top: 0, right: 0, bottom: 0, left: 0 };
 const sizes = [22, 19, 14, 14, 10, 10, 8, 8, 7, 7, 4, 4, 3]; // the real Sector counts
 const sectorOf = (i: number) => SECTORS[sizes.findIndex((_, s) => i < sizes.slice(0, s + 1).reduce((a, b) => a + b, 0))].name;
-const companies: LensCompany[] = Array.from({ length: 130 }, (_, i) => ({ fund: i < 79 ? "I" : "II", sector: sectorOf(i) }));
+// The real Status mix: 6 acquired and still active, 2 in stealth, 1 inactive, and 1 closed after being acquired (Hyperplane).
+const statusOf = (i: number) => (i < 126 ? "active" : i < 128 ? "stealth" : i === 128 ? "inactive" : "closed");
+const acquirerOf = (i: number) => (i >= 120 && i < 126) || i === 129 ? "Acquirer" : undefined;
+const companies: LensCompany[] = Array.from({ length: 130 }, (_, i) => ({
+  fund: i < 79 ? "I" : "II",
+  sector: sectorOf(i),
+  status: statusOf(i),
+  acquirer: acquirerOf(i),
+}));
 const bars = { top: 56, right: 0, bottom: 90, left: 0 };
 const desktop: Viewport = { width: 1500, height: 900, insets: bars };
 const phone: Viewport = { width: 320, height: 568, insets: { top: 56, right: 0, bottom: 110, left: 0 } };
@@ -109,5 +117,49 @@ describe("Sector Lens layout", () => {
     const byY = [...balls].sort((a, b) => a.y - b.y).map((b) => b.radius);
     expect(byY).toEqual([...byY].sort((a, b) => b - a));
     expect(new Set(balls.map((b) => b.x)).size).toBe(1);
+  });
+});
+
+describe("Status Lens layout", () => {
+  it.each([desktop, phone])("titles one ball per Status group with its count, biggest first", (viewport) => {
+    const { decorations } = layoutLens("status", companies, viewport);
+    expect(decorations.map((d) => d.text)).toEqual([
+      "Active (independent) · 120",
+      "Active (acquired) · 6",
+      "Stealth · 2",
+      "Inactive · 1",
+      "Closed · 1",
+    ]);
+  });
+
+  it.each([desktop, phone])("puts a closed company that was acquired in Closed, not Active (acquired)", (viewport) => {
+    const { targets, balls } = layoutLens("status", companies, viewport);
+    const closed = balls.find((b) => b.key === "Closed")!;
+    expect(Math.hypot(targets[129]!.x - closed.x, targets[129]!.y - closed.y)).toBeLessThanOrEqual(closed.radius);
+  });
+
+  it("leaves out a Status group with no companies", () => {
+    const allActive = companies.map((c) => ({ ...c, status: "active", acquirer: undefined }));
+    const { balls, decorations } = layoutLens("status", allActive, desktop);
+    expect(balls.map((b) => b.key)).toEqual(["Active (independent)"]);
+    expect(decorations.map((d) => d.text)).toEqual(["Active (independent) · 130"]);
+  });
+
+  it("lines the balls up in one row on desktop and stacks them in one column on a phone", () => {
+    const row = layoutLens("status", companies, desktop).balls;
+    expect(new Set(row.map((b) => b.y)).size).toBe(1);
+    expect(row.map((b) => b.x)).toEqual([...row.map((b) => b.x)].sort((a, b) => a - b));
+    const column = layoutLens("status", companies, phone).balls;
+    expect(new Set(column.map((b) => b.x)).size).toBe(1);
+    expect(column.map((b) => b.y)).toEqual([...column.map((b) => b.y)].sort((a, b) => a - b));
+  });
+
+  it("widens a phone stage to fit a ball wider than the screen, so the view pans sideways", () => {
+    const { balls, stageWidth } = layoutLens("status", companies, phone);
+    expect(stageWidth).toBeGreaterThan(phone.width);
+    for (const b of balls) {
+      expect(b.x - b.radius).toBeGreaterThanOrEqual(phone.insets.left);
+      expect(b.x + b.radius).toBeLessThanOrEqual(stageWidth - phone.insets.right);
+    }
   });
 });
