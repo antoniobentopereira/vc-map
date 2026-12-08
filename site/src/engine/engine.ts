@@ -8,6 +8,7 @@ import { dot, physics, tokens } from "./config";
 import { drawIcon } from "./icons";
 import { deviceOf, layoutLens, type Decoration, type Insets, type LensCompany, type LensId, type Point, type Viewport } from "./lens";
 import { frame, WORLD, type Camera, type Cluster } from "./place";
+import { drawWorld } from "./map";
 
 export type EngineCompany = LensCompany & { slug: string; name: string; logoUrl: string };
 
@@ -249,20 +250,11 @@ export class Engine {
       this.camera = null;
       return;
     }
-    void this.loadMap();
+    if (!this.map.children.length) this.map.addChild(drawWorld());
     const from = jump || reducedMotion() ? to : this.camera ? this.cameraNow() : frame(WORLD, this.viewport);
     if (!this.camera) fadeTo(this.map, 1, 400);
     this.camera = { from, to, start: performance.now() };
     this.moveCamera();
-  }
-
-  private mapLoaded = false;
-  /** The world outlines are a separate chunk, fetched the first time the map is shown. */
-  private async loadMap() {
-    if (this.mapLoaded) return;
-    this.mapLoaded = true;
-    const { drawWorld } = await import("./map");
-    this.map.addChild(drawWorld());
   }
 
   private cameraNow(): Camera {

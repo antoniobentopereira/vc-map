@@ -318,6 +318,24 @@ describe("Place Lens layout: world level", () => {
     for (const c of clusters!) expect(c.ids).toHaveLength(c.count);
   });
 
+  it("puts each Cluster in the middle of its country's land, not on its biggest city", () => {
+    const { clusters, camera } = layoutLens("place", placed, desktop);
+    const screen = (lon: number, lat: number) => {
+      const p = project(lon, lat);
+      return { x: p.x * camera!.k + camera!.x, y: p.y * camera!.k + camera!.y };
+    };
+    // Rough middles of each mainland, read off an atlas, against the city most of its companies are in.
+    const middles: [string, [number, number], [number, number]][] = [
+      ["Brazil", [-53, -11], [SP.lon, SP.lat]],
+      ["Argentina", [-65, -35], [BA.lon, BA.lat]],
+      ["United States", [-98, 39], [NY.lon, NY.lat]],
+    ];
+    for (const [country, middle, city] of middles) {
+      const c = clusters!.find((x) => x.label === country)!;
+      expect(dist(c, screen(...middle)), country).toBeLessThan(dist(c, screen(...city)) / 2);
+    }
+  });
+
   it.each([desktop, phone])("shows the Logo dots of a country with 1 or 2 companies, each with its own target", (viewport) => {
     const two = placed.map((c, i) => (i === 0 || i === 1 ? { ...c, place: PARIS } : c)); // Paris now holds 3: still a Cluster
     const pair = placed.map((c, i) => (i === 1 ? { ...c, place: SCL } : c)); // Chile now holds 2

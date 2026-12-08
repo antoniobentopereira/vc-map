@@ -2,6 +2,7 @@
 // the world) and the camera turns them into screen px: it frames a box of map units inside the free part of the viewport.
 import { geoNaturalEarth1, geoPath } from "d3-geo";
 import { dot, PHONE_BREAKPOINT, physics } from "./config";
+import { countryMiddle } from "./countries";
 import type { Decoration, LensCompany, LensLayout, Point, Viewport } from "./lens";
 
 /** A box in map units. */
@@ -44,7 +45,7 @@ export function frame(bounds: Bounds, viewport: Viewport, margin = 0): Camera {
 
 /**
  * The world level: one Cluster per country with 3 or more companies, Logo dots for the rest, and an "HQ unknown" tray
- * in the bottom-left corner for companies with no place. The camera frames every placed company.
+ * in the bottom-left corner for companies with no place. The camera frames every placed company and every country's point.
  */
 export function layoutPlace(companies: LensCompany[], viewport: Viewport): LensLayout & { camera: Camera; clusters: Cluster[] } {
   const radius = viewport.width < PHONE_BREAKPOINT ? dot.radiusPhone : dot.radiusDesktop;
@@ -54,17 +55,24 @@ export function layoutPlace(companies: LensCompany[], viewport: Viewport): LensL
     if (c.place) groups.set(c.place.country, [...(groups.get(c.place.country) ?? []), i]);
   });
   const at = (i: number) => project(companies[i].place!.lon, companies[i].place!.lat);
-  const points = [...groups.values()].flat().map(at);
+  // A country's point is the middle of its land (the mean of its companies' cities if the map does not know it).
+  const middles = new Map(
+    [...groups].map(([country, ids]) => {
+      const m = countryMiddle(country);
+      const ps = ids.map(at);
+      return [country, m ? project(...m) : { x: mean(ps.map((p) => p.x)), y: mean(ps.map((p) => p.y)) }];
+    }),
+  );
+  const points = [...[...groups.values()].flat().map(at), ...middles.values()];
   // Keep the biggest Cluster's radius clear at every side, so a Cluster at the edge of the frame is whole.
   const biggest = Math.max(0, ...[...groups.values()].filter((ids) => ids.length >= CLUSTER_MIN).map((ids) => clusterRadius(ids.length, radius)));
   const camera = frame(boundsOf(points), viewport, Math.max(2 * radius, biggest + radius / 2));
   const toScreen = (p: Point): Point => ({ x: p.x * camera.k + camera.x, y: p.y * camera.k + camera.y });
 
-  // Each country is a body: a Cluster, or its loose dots packed around its point. Bodies start at the mean of their
-  // companies' points and are then pushed apart until none overlaps another (smaller ones give way more).
+  // Each country is a body: a Cluster, or its loose dots packed around its point. Bodies start at their country's
+  // point and are then pushed apart until none overlaps another (smaller ones give way more).
   const bodies = [...groups].map(([country, ids]) => {
-    const ps = ids.map(at);
-    const center = toScreen({ x: mean(ps.map((p) => p.x)), y: mean(ps.map((p) => p.y)) });
+    const center = toScreen(middles.get(country)!);
     const folded = ids.length >= CLUSTER_MIN;
     return { country, ids, folded, ...center, radius: folded ? clusterRadius(ids.length, radius) : spiralRadius(ids.length, cell, radius) };
   });
