@@ -38,12 +38,19 @@ export type LensLayout = {
   clusters?: Cluster[];
   /** Place only: the center of the "HQ unknown" tray, when a company has no place. */
   tray?: Point;
+  /** Place only: the dots of companies outside the drill level; the engine hides them as they leave the frame. */
+  away?: number[];
+  /** Place only: whether the Brazilian state outlines are drawn (inside Brazil). */
+  states?: boolean;
 };
 
 export const deviceOf = (viewport: Viewport): Device => (viewport.width < PHONE_BREAKPOINT ? "phone" : "desktop");
 
-/** A Lens is a pure layout: companies, Lens and viewport in; one target per dot and a stage height out. */
-export function layoutLens(lens: LensId, companies: LensCompany[], viewport: Viewport): LensLayout {
+/**
+ * A Lens is a pure layout: companies, Lens and viewport in; one target per dot and a stage height out. Place also takes
+ * its drill level: [] for the world, [country] or [country, state or city] as address slugs.
+ */
+export function layoutLens(lens: LensId, companies: LensCompany[], viewport: Viewport, drill: string[] = []): LensLayout {
   switch (lens) {
     case "float":
       return { targets: Array<null>(companies.length).fill(null), stageHeight: viewport.height, stageWidth: viewport.width, scrollLeft: 0, decorations: [], balls: [] };
@@ -56,7 +63,7 @@ export function layoutLens(lens: LensId, companies: LensCompany[], viewport: Vie
     case "founding-year":
       return layoutYears(companies.map((c) => c.yearFounded), viewport);
     case "place":
-      return layoutPlace(companies, viewport);
+      return layoutPlace(companies, viewport, drill);
   }
 }
 

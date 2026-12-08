@@ -459,3 +459,158 @@ describe("Place Lens layout: world level", () => {
     expect([layout.stageWidth, layout.stageHeight]).toEqual([viewport.width, viewport.height]);
   });
 });
+
+describe("Place Lens layout: drill-down", () => {
+  // The real places: São Paulo state holds 81 (76 in São Paulo city alone), the United States 11 across five cities.
+  const city = (country: string, name: string, lat: number, lon: number, state?: string): Place => ({ country, city: name, state, lat, lon });
+  const SP = city("Brazil", "São Paulo", -23.55, -46.64, "SP");
+  const BARUERI = city("Brazil", "Barueri", -23.51, -46.88, "SP");
+  const CAMPINAS = city("Brazil", "Campinas", -22.91, -47.06, "SP");
+  const SJC = city("Brazil", "São José dos Campos", -23.18, -45.89, "SP");
+  const RIO = city("Brazil", "Rio de Janeiro", -22.91, -43.18, "RJ");
+  const CWB = city("Brazil", "Curitiba", -25.43, -49.27, "PR");
+  const UDI = city("Brazil", "Uberlândia", -18.92, -48.28, "MG");
+  const BH = city("Brazil", "Belo Horizonte", -19.92, -43.94, "MG");
+  const FLN = city("Brazil", "Florianópolis", -27.6, -48.55, "SC");
+  const NY = city("United States", "New York", 40.71, -74.01);
+  const SF = city("United States", "San Francisco", 37.77, -122.42);
+  const ATL = city("United States", "Atlanta", 33.75, -84.39);
+  const PA = city("United States", "Palo Alto", 37.44, -122.14);
+  const MIA = city("United States", "Miami", 25.77, -80.19);
+  const BA = city("Argentina", "Buenos Aires", -34.61, -58.38);
+  const ROS = city("Argentina", "Rosario", -32.95, -60.64);
+  const MEX = city("Mexico", "Mexico City", 19.43, -99.13);
+  const BOG = city("Colombia", "Bogotá", 4.61, -74.08);
+  const MDE = city("Colombia", "Medellín", 6.25, -75.56);
+  const PARIS = city("France", "Paris", 48.85, 2.35);
+  const SCL = city("Chile", "Santiago", -33.46, -70.65);
+  const CCS = city("Venezuela", "Caracas", 10.49, -66.88);
+  const spread: [Place | undefined, number][] = [
+    [SP, 76], [BARUERI, 2], [CAMPINAS, 2], [SJC, 1], [RIO, 7], [CWB, 4], [UDI, 2], [BH, 2], [FLN, 1],
+    [NY, 5], [SF, 3], [ATL, 1], [PA, 1], [MIA, 1], [BA, 7], [ROS, 1], [MEX, 5], [BOG, 4], [MDE, 1],
+    [PARIS, 1], [SCL, 1], [CCS, 1], [undefined, 1],
+  ];
+  const places = spread.flatMap(([p, n]) => Array<Place | undefined>(n).fill(p));
+  const placed: LensCompany[] = companies.map((c, i) => ({ ...c, place: places[i] }));
+  const radiusOf = (viewport: Viewport) => (viewport === phone ? dot.radiusPhone : dot.radiusDesktop);
+  const dist = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.hypot(a.x - b.x, a.y - b.y);
+  const sorted = (clusters: { label: string; count: number }[]) => clusters.map((c) => [c.label, c.count]).sort();
+
+  it.each([desktop, phone])("opens Brazil into one Cluster per state with 3 or more companies", (viewport) => {
+    const { clusters, targets } = layoutLens("place", placed, viewport, ["brazil"]);
+    expect(sorted(clusters!)).toEqual([["Minas Gerais", 4], ["Paraná", 4], ["Rio de Janeiro", 7], ["São Paulo", 81]]);
+    expect(clusters!.find((c) => c.label === "São Paulo")!.key).toBe("brazil/sp");
+    // Santa Catarina's one company shows its dot.
+    const fln = placed.findIndex((c) => c.place === FLN);
+    expect(clusters!.some((c) => c.ids.includes(fln))).toBe(false);
+    expect(targets[fln]).not.toBeNull();
+  });
+
+  it.each([desktop, phone])("opens any other country into one Cluster per city with 3 or more companies", (viewport) => {
+    const { clusters, targets, away } = layoutLens("place", placed, viewport, ["united-states"]);
+    expect(sorted(clusters!)).toEqual([["New York", 5], ["San Francisco", 3]]);
+    expect(sorted(layoutLens("place", placed, viewport, ["colombia"]).clusters!)).toEqual([["Bogotá", 4]]);
+    expect(layoutLens("place", placed, viewport, ["colombia"]).clusters![0].key).toBe("colombia/bogota");
+    expect(clusters!.map((c) => c.key).sort()).toEqual(["united-states/new-york", "united-states/san-francisco"]);
+    for (const p of [ATL, PA, MIA]) {
+      const i = placed.findIndex((c) => c.place === p);
+      expect(clusters!.some((c) => c.ids.includes(i)), p.city).toBe(false);
+      expect(away).not.toContain(i);
+      expect(targets[i]).not.toBeNull();
+    }
+  });
+
+  const levels: string[][] = [[], ["brazil"], ["brazil", "sp"], ["brazil", "mg"], ["united-states"], ["argentina"], ["united-states", "new-york"]];
+
+  it.each(levels.flatMap((l) => [[l, desktop], [l, phone]] as const))("never folds fewer than 3 companies into a Cluster at %j", (level, viewport) => {
+    const { clusters, away } = layoutLens("place", placed, viewport, level);
+    for (const c of clusters!) expect(c.count, c.label).toBeGreaterThanOrEqual(3);
+    // Every company in the level is either in a Cluster or its own dot; groups of 1 or 2 are always dots.
+    const shown = placed.flatMap((c, i) => (c.place && !away!.includes(i) ? [i] : []));
+    const folded = clusters!.flatMap((c) => c.ids);
+    const loose = shown.filter((i) => !folded.includes(i));
+    expect(folded.length + loose.length).toBe(shown.length);
+    if (level.length === 2) expect(clusters).toEqual([]);
+  });
+
+  it.each([desktop, phone])("lets every São Paulo dot out at the deepest level, each with its own spot on the stage", (viewport) => {
+    const { targets, clusters, away, stageHeight, stageWidth } = layoutLens("place", placed, viewport, ["brazil", "sp"]);
+    expect(clusters).toEqual([]);
+    const own = placed.flatMap((c, i) => (c.place?.state === "SP" ? [i] : []));
+    expect(own).toHaveLength(81);
+    expect(away).toHaveLength(placed.filter((c) => c.place).length - 81);
+    const r = radiusOf(viewport);
+    const spots = own.map((i) => targets[i]!);
+    spots.forEach((a, i) => spots.slice(i + 1).forEach((b) => expect(dist(a, b)).toBeGreaterThanOrEqual(2 * r)));
+    for (const p of spots) {
+      expect(p.x - r).toBeGreaterThanOrEqual(0);
+      expect(p.x + r).toBeLessThanOrEqual(stageWidth);
+      expect(p.y - r).toBeGreaterThanOrEqual(viewport.insets.top);
+      expect(p.y + r).toBeLessThanOrEqual(stageHeight - viewport.insets.bottom);
+    }
+    // On desktop each city's dots gather round its own point (on a phone São Paulo's alone fill the width).
+    const mid = (place: Place) => {
+      const ps = placed.flatMap((c, i) => (c.place === place ? [targets[i]!] : []));
+      return { x: ps.reduce((a, p) => a + p.x, 0) / ps.length, y: ps.reduce((a, p) => a + p.y, 0) / ps.length };
+    };
+    if (viewport === desktop) expect(mid(CAMPINAS).x).toBeLessThan(mid(SP).x); // Campinas lies west of São Paulo
+  });
+
+  it.each([desktop, phone])("keeps the São Paulo dots off the HQ-unknown tray and its title", (viewport) => {
+    const { targets, decorations, tray } = layoutLens("place", placed, viewport, ["brazil", "sp"]);
+    const r = radiusOf(viewport);
+    const title = decorations.find((d) => d.text.startsWith("HQ unknown"))!;
+    const box = { x0: title.x - title.text.length * 4, x1: title.x + title.text.length * 4, y0: title.y - 16, y1: title.y };
+    for (const i of placed.flatMap((c, i) => (c.place?.state === "SP" ? [i] : []))) {
+      const t = targets[i]!;
+      expect(Math.hypot(Math.max(box.x0, Math.min(t.x, box.x1)) - t.x, Math.max(box.y0, Math.min(t.y, box.y1)) - t.y)).toBeGreaterThanOrEqual(r);
+      expect(dist(t, tray!)).toBeGreaterThanOrEqual(2 * r);
+    }
+  });
+
+  it.each([desktop, phone])("frames each level's companies, zooming in at every step", (viewport) => {
+    const zooms = [[], ["brazil"], ["brazil", "sp"]].map((level) => {
+      const { camera } = layoutLens("place", placed, viewport, level);
+      const { width, height, insets } = viewport;
+      for (const c of placed.filter((c) => c.place && (level.length < 1 || c.place.country === "Brazil") && (level.length < 2 || c.place.state === "SP"))) {
+        const p = project(c.place!.lon, c.place!.lat);
+        const x = p.x * camera!.k + camera!.x, y = p.y * camera!.k + camera!.y;
+        expect(x, c.place!.city).toBeGreaterThanOrEqual(insets.left);
+        expect(x, c.place!.city).toBeLessThanOrEqual(width - insets.right);
+        expect(y, c.place!.city).toBeGreaterThanOrEqual(insets.top);
+        expect(y, c.place!.city).toBeLessThanOrEqual(height - insets.bottom);
+      }
+      return camera!.k;
+    });
+    expect(zooms[1]).toBeGreaterThan(zooms[0]);
+    expect(zooms[2]).toBeGreaterThan(zooms[1]);
+  });
+
+  it("keeps a lone city from filling the screen: New York's frame is wider than the city", () => {
+    const { camera } = layoutLens("place", placed, desktop, ["united-states", "new-york"]);
+    // One degree of longitude at New York stays a small part of the 1500px screen.
+    const a = project(-74, 40.7), b = project(-73, 40.7);
+    expect((b.x - a.x) * camera!.k).toBeLessThan(desktop.width / 2);
+  });
+
+  it.each([desktop, phone])("sends the companies outside the level away and keeps the HQ-unknown tray", (viewport) => {
+    const { away, tray, targets } = layoutLens("place", placed, viewport, ["argentina"]);
+    const outside = placed.flatMap((c, i) => (c.place && c.place.country !== "Argentina" ? [i] : []));
+    expect(away).toEqual(outside);
+    expect(tray).toBeDefined();
+    const unknown = placed.findIndex((c) => !c.place);
+    expect(dist(targets[unknown]!, tray!)).toBeLessThan(viewport === phone ? 40 : 60);
+  });
+
+  it("draws the Brazilian state outlines only inside Brazil", () => {
+    expect(layoutLens("place", placed, desktop, []).states).toBe(false);
+    expect(layoutLens("place", placed, desktop, ["brazil"]).states).toBe(true);
+    expect(layoutLens("place", placed, desktop, ["brazil", "rj"]).states).toBe(true);
+    expect(layoutLens("place", placed, desktop, ["mexico"]).states).toBe(false);
+  });
+
+  it.each([["atlantis"], ["brazil", "xx"], ["sp"], ["brazil", "sp", "extra"]])("lays out the unknown level %j as the world", (...level) => {
+    const world = layoutLens("place", placed, desktop, []);
+    expect(layoutLens("place", placed, desktop, level)).toEqual(world);
+  });
+});

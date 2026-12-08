@@ -5,11 +5,16 @@
   import { fly } from "svelte/transition";
   import { cubicOut } from "svelte/easing";
 
-  let { activeLens, onLens, onInsets }: {
+  type Crumb = { label: string; place: string[] };
+  let { activeLens, onLens, onInsets, trail, onPlace }: {
     activeLens: string;
     onLens: (id: string) => void;
     onInsets: (insets: Insets) => void;
+    /** The Place breadcrumb, World first and the current level last; empty when there is none. */
+    trail: Crumb[];
+    onPlace: (place: string[]) => void;
   } = $props();
+  let topHeight = $state(0);
 
   let topBar: HTMLElement;
   let bottomBars: HTMLElement;
@@ -44,8 +49,10 @@
 
   // Report the bars' heights to the engine whenever they change (resize, wrapping text, fonts).
   $effect(() => {
-    const report = () =>
+    const report = () => {
+      topHeight = topBar.offsetHeight;
       onInsets({ top: topBar.offsetHeight, right: 0, bottom: bottomBars.offsetHeight, left: 0 });
+    };
     const observer = new ResizeObserver(report);
     observer.observe(topBar);
     observer.observe(bottomBars);
@@ -94,6 +101,20 @@
     <button class="btn icon" aria-label="About this project" title="About" onclick={() => (aboutOpen = true)}>?</button>
   </div>
 </header>
+
+{#if trail.length}
+  <!-- The map keeps a band clear for this below the top bar (CRUMB_BAND in engine/place.ts). -->
+  <nav class="crumbs" aria-label="Place" style="top: {topHeight}px" transition:fly={{ y: -4, duration: 160, easing: cubicOut }}>
+    {#each trail as crumb, i (crumb.place.join("/"))}
+      {#if i > 0}<span class="sep" aria-hidden="true">›</span>{/if}
+      {#if i < trail.length - 1}
+        <button class="crumb" onclick={() => onPlace(crumb.place)}>{crumb.label}</button>
+      {:else}
+        <span class="crumb here" aria-current="location">{crumb.label}</span>
+      {/if}
+    {/each}
+  </nav>
+{/if}
 
 {#if aboutOpen}<About onClose={() => (aboutOpen = false)} />{/if}
 
@@ -161,6 +182,17 @@
   .menu hr { border: 0; border-top: 1px solid var(--line); margin: 6px 4px; }
   .soon { font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; margin-left: 8px; color: var(--soft); }
 
+  .crumbs {
+    position: fixed; left: 0; z-index: 5; display: flex; align-items: center; max-width: 100vw; box-sizing: border-box;
+    padding: 0 14px; font-size: 14px; line-height: 1;
+  }
+  .crumb { border: 0; background: none; border-radius: 999px; padding: 8px 6px; white-space: nowrap; }
+  button.crumb { cursor: pointer; color: var(--soft); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; transition: background 0.15s, color 0.15s; }
+  button.crumb:hover { color: var(--brown); background: rgba(70, 37, 0, 0.06); }
+  /* One line, so it stays inside the band the map keeps clear; a long current level shortens with an ellipsis. */
+  .here { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .sep { color: var(--soft); padding: 0 2px; }
+
   .bottom { bottom: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; padding-bottom: 10px; }
   .pills {
     position: relative; max-width: calc(100vw - 32px); display: flex; gap: 4px; padding: 5px; overflow-x: auto; scrollbar-width: none;
@@ -183,5 +215,6 @@
     .actions .btn { padding: 7px 10px; }
     .actions .btn.icon { padding: 7px 0; }
     .pills { width: calc(100vw - 32px); }
+    .crumbs { padding: 0 6px; }
   }
 </style>

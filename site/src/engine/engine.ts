@@ -1,14 +1,15 @@
 // The engine: PixiJS stage + a d3-force simulation that never cools. Plain TypeScript, no Svelte.
 // Float = random-walk drift + soft collisions + cursor push + soft walls. A Lens sets per-dot
-// targets the simulation pulls toward (none for Float). The Place Lens adds a camera over a line map, and Clusters
-// that dots fold into (they shrink behind it; no dot is ever created or destroyed by a Lens).
+// targets the simulation pulls toward (none for Float). The Place Lens adds a camera over a line map, Clusters
+// that dots fold into (they shrink behind it), and drill levels that send the dots outside them away (they fade out
+// beyond the frame). No dot is ever created or destroyed by a Lens.
 import { Application, Assets, Circle, Container, Graphics, Rectangle, Sprite, Text, Texture } from "pixi.js";
 import { forceCollide, forceSimulation, type Simulation, type SimulationNodeDatum } from "d3-force";
 import { dot, physics, tokens } from "./config";
 import { drawIcon } from "./icons";
 import { deviceOf, layoutLens, type Decoration, type Insets, type LensCompany, type LensId, type Point, type Viewport } from "./lens";
 import { frame, WORLD, type Camera, type Cluster } from "./place";
-import { drawWorld } from "./map";
+import { drawBrazilStates, drawWorld } from "./map";
 
 export type EngineCompany = LensCompany & { slug: string; name: string; logoUrl: string };
 
@@ -24,6 +25,7 @@ type Node = SimulationNodeDatum & {
   source: Texture; // the raw logo
   baked?: Texture;
   folded: boolean; // gathered into a Cluster: shrinks behind it once there
+  away: boolean; // outside the Place drill level: fades out and leaves the frame
   hover: boolean;
 };
 
@@ -43,6 +45,7 @@ export class Engine {
   private nodes: Node[] = [];
   private pointer: Point | null = null;
   private lens: LensId = "float";
+  private place: string[] = []; // the Place drill level, as address slugs
   private lensStart = 0;
   private paused: Node | null = null;
   private viewport: Viewport = { width: 1, height: 1, insets: { top: 0, right: 0, bottom: 0, left: 0 } };
@@ -52,6 +55,7 @@ export class Engine {
   private dots = new Container();
   private titles = new Container(); // Lens decorations, above the dots
   private map = new Container(); // the Place line map, in map units under the camera, behind the dots
+  private states: Graphics | null = null; // the Brazilian state lines, shown inside Brazil
   private clusters = new Container(); // Place Clusters, above the dots they fold
   private clusterAt = new Map<Container, Point>(); // each Cluster's center under the final camera
   /** The Place camera: eases from `from` to `to`, starting at `start`. */
@@ -61,6 +65,10 @@ export class Engine {
 
   /** Called when a Logo dot is clicked (the dot has already been paused). */
   onDotClick: (slug: string) => void = () => {};
+  /** Called when a Place Cluster is clicked, with its level's address path ("brazil", "brazil/sp"). */
+  onClusterClick: (key: string) => void = () => {};
+  /** Called when empty canvas is clicked or tapped (not a dot, not a Cluster). */
+  onBackgroundClick: () => void = () => {};
 
   async init(host: HTMLElement) {
     await this.app.init({
@@ -107,6 +115,13 @@ export class Engine {
       }
     });
 
+    // A click that reaches the stage itself landed on empty canvas (dots and Clusters stop theirs).
+    this.app.stage.eventMode = "static";
+    this.app.stage.hitArea = { contains: () => true };
+    this.app.stage.on("pointertap", (e) => {
+      if (e.target === this.app.stage) this.onBackgroundClick();
+    });
+
     // Fixed 60 Hz physics step (accumulator), so the feel is the same on 60/120/144 Hz screens.
     let acc = 0;
     this.app.ticker.add((t) => {
@@ -120,6 +135,7 @@ export class Engine {
         n.view.position.set(n.x!, n.y!);
         const s = n.folded && this.near(n) ? FOLDED_SCALE : n.hover ? 1.12 : 1;
         n.view.scale.set(lerp(n.view.scale.x, s, 0.15));
+        n.view.alpha = lerp(n.view.alpha, n.away ? 0 : 1, 0.08);
       }
     });
   }
@@ -151,6 +167,7 @@ export class Engine {
         y: Math.random() * height,
         delay: 0,
         folded: false,
+        away: false,
         hover: false,
         view,
         art,
@@ -169,14 +186,14 @@ export class Engine {
     });
     this.sim.nodes(this.nodes);
     this.redraw();
-    this.setLens(this.lens, true);
+    this.setLens(this.lens, this.place, true);
   }
 
   /** Size of the visible area and the space the shell's bars take at its edges. */
   setViewport(width: number, height: number, insets: Insets) {
     this.viewport = { width, height, insets };
     if (this.updateRadius() && this.nodes.length) this.redraw();
-    this.setLens(this.lens, true);
+    this.setLens(this.lens, this.place, true);
   }
 
   /** Re-read the config object after it was changed (the tuning panel does this). */
@@ -199,8 +216,8 @@ export class Engine {
     return changed;
   }
 
-  /** Folded dots pile up at their Cluster's center, so they stop colliding. */
-  private collideRadius = (n: Node) => (n.folded ? 0 : this.radius + physics.collidePad);
+  /** Folded dots pile up at their Cluster's center, and away dots leave, so neither collides. */
+  private collideRadius = (n: Node) => (n.folded || n.away ? 0 : this.radius + physics.collidePad);
 
   /** d3's collide force caches each node's radius when its radius function is set, so set it again. */
   private refreshCollide() {
@@ -209,10 +226,14 @@ export class Engine {
       .strength(physics.collideStrength);
   }
 
-  /** Switch Lens. Float releases the dots back to where they were; a grouped Lens pulls them to targets. */
-  setLens(lens: LensId, relayout = false) {
-    if (lens === this.lens && !relayout) return;
-    const layout = layoutLens(lens, this.nodes.map((n) => n.company), this.viewport);
+  /**
+   * Switch Lens, or Place drill level ([] for the world, else address slugs). Float releases the dots back to where
+   * they were; a grouped Lens pulls them to targets.
+   */
+  setLens(lens: LensId, place: string[] = [], relayout = false) {
+    if (lens === this.lens && place.join("/") === this.place.join("/") && !relayout) return;
+    this.place = place;
+    const layout = layoutLens(lens, this.nodes.map((n) => n.company), this.viewport, place);
     this.setStageSize(layout.stageWidth, layout.stageHeight, layout.scrollLeft, !relayout);
     if (!relayout) {
       this.lensStart = performance.now();
@@ -227,14 +248,17 @@ export class Engine {
       }
     });
     const folded = new Set(layout.clusters?.flatMap((c) => c.ids));
+    const away = new Set(layout.away);
     this.nodes.forEach((n, i) => {
       n.folded = folded.has(i);
-      n.view.eventMode = n.folded ? "none" : "static";
+      n.away = away.has(i);
+      n.view.eventMode = n.folded || n.away ? "none" : "static";
     });
     this.refreshCollide();
     const entering = !!layout.camera && (this.lens !== lens || !this.camera);
     this.lens = lens;
     this.setCamera(layout.camera, relayout && !entering);
+    if (this.states) fadeTo(this.states, layout.states ? 1 : 0, 400, layout.states && !relayout ? CAMERA_MS / 2 : 0);
     // On the map, names appear once the camera has settled on them.
     this.drawTitles(layout.decorations, relayout, layout.camera && !relayout && !reducedMotion() ? CAMERA_MS : physics.transitionMs * 0.5);
     this.drawClusters(layout.clusters ?? [], relayout);
@@ -250,8 +274,14 @@ export class Engine {
       this.camera = null;
       return;
     }
-    if (!this.map.children.length) this.map.addChild(drawWorld());
-    const from = jump || reducedMotion() ? to : this.camera ? this.cameraNow() : frame(WORLD, this.viewport);
+    if (!this.map.children.length) {
+      this.states = drawBrazilStates();
+      this.states.alpha = 0;
+      this.map.addChild(drawWorld(), this.states);
+    }
+    // A re-layout while the camera is still easing (the bars settling as the Lens opens) keeps easing, to the new frame.
+    const easing = !!this.camera && performance.now() - this.camera.start < CAMERA_MS;
+    const from = (jump && !easing) || reducedMotion() ? to : this.camera ? this.cameraNow() : frame(WORLD, this.viewport);
     if (!this.camera) fadeTo(this.map, 1, 400);
     this.camera = { from, to, start: performance.now() };
     this.moveCamera();
@@ -312,8 +342,10 @@ export class Engine {
       view.hitArea = new Circle(0, 0, c.radius);
       view.on("pointerover", () => paint(tokens.yellow));
       view.on("pointerout", () => paint(tokens.cream));
-      // Opening a Cluster comes with the drill-down; until then a click on one does nothing.
-      view.on("pointertap", (e) => e.stopPropagation());
+      view.on("pointertap", (e) => {
+        e.stopPropagation();
+        this.onClusterClick(c.key);
+      });
       this.clusters.addChild(view);
       this.clusterAt.set(view, { x: c.x, y: c.y });
       view.alpha = relayout ? 1 : 0;
@@ -500,6 +532,7 @@ export class Engine {
     const R = this.stageWidthPx - insets.right - r, B = this.stageHeightPx - insets.bottom - r;
     const k = 0.01;
     for (const n of this.nodes) {
+      if (n.away) continue; // leaving the frame on purpose
       if (n.x! < L + r) n.vx! += (L + r - n.x!) * k;
       if (n.x! > R - r) n.vx! -= (n.x! - R + r) * k;
       if (n.y! < T + r) n.vy! += (T + r - n.y!) * k;

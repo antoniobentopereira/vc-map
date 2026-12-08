@@ -6,6 +6,7 @@ const known: Known = {
   lenses: ["float", "sector"],
   views: ["investors"],
   companies: ["tempo", "credaluga"],
+  places: [],
 };
 const float: Route = { kind: "lens", id: "float" };
 
@@ -47,5 +48,35 @@ describe("routes", () => {
   it("no longer knows #/country: the Lens is Place now", () => {
     expect(parseHash("#/country", built)).toEqual(float);
     expect(LENSES.map((l) => l.id)).not.toContain("country");
+  });
+
+  describe("Place levels", () => {
+    const withPlace: Known = { ...built, places: ["brazil", "brazil/sp", "united-states", "united-states/new-york"] };
+    const world: Route = { kind: "lens", id: "place" };
+
+    it.each<Route>([
+      { kind: "lens", id: "place", place: ["brazil"] },
+      { kind: "lens", id: "place", place: ["brazil", "sp"] },
+      { kind: "lens", id: "place", place: ["united-states", "new-york"] },
+    ])("round trips %o", (route) => {
+      expect(parseHash(hashOf(route), withPlace)).toEqual(route);
+    });
+
+    it("writes a level as its slugs under #/place", () => {
+      expect(hashOf({ kind: "lens", id: "place", place: ["brazil", "sp"] })).toBe("#/place/brazil/sp");
+      expect(hashOf(world)).toBe("#/place");
+    });
+
+    it.each(["#/place/atlantis", "#/place/brazil/xx", "#/place/sp", "#/place/brazil/sp/extra", "#/place/new-york"])(
+      "resolves the unknown place %j to the world level",
+      (hash) => {
+        expect(parseHash(hash, withPlace)).toEqual(world);
+      },
+    );
+
+    it("keeps #/place itself at the world level", () => {
+      expect(parseHash("#/place", withPlace)).toEqual(world);
+      expect(parseHash("#/place/", withPlace)).toEqual(world);
+    });
   });
 });

@@ -4,10 +4,17 @@
 
 **Blocked by:** 05 (Place Lens: world level)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Lens layout tests: the Brazil level groups by state, other countries by city, the fewer-than-3 rule holds at every level, the deepest level gives every dot its own target, camera bounds per level
-- [ ] Route tests: `#/place/<country>` and `#/place/<country>/<state or city>` round-trip; unknown slugs resolve to the world level
-- [ ] IBGE Brazilian state outlines bundled and drawn only inside Brazil
-- [ ] Breadcrumb, Esc and empty-click navigation work by tap at 320px
-- [ ] Cluster burst and camera ease checked in the browser at about 1500px and 320px, including the São Paulo scene
+- [x] Lens layout tests: the Brazil level groups by state, other countries by city, the fewer-than-3 rule holds at every level, the deepest level gives every dot its own target, camera bounds per level
+- [x] Route tests: `#/place/<country>` and `#/place/<country>/<state or city>` round-trip; unknown slugs resolve to the world level
+- [x] IBGE Brazilian state outlines bundled and drawn only inside Brazil
+- [x] Breadcrumb, Esc and empty-click navigation work by tap at 320px
+- [x] Cluster burst and camera ease checked in the browser at about 1500px and 320px, including the São Paulo scene
+
+**Decisions taken while building (for the owner to confirm):**
+- The breadcrumb shows only below the world level (World › Brazil …); at the world there is nothing to go back to.
+- São Paulo city now holds 76 (81 in the state). They do not fit a 320px screen, so at that level on a phone the stage grows taller and scrolls vertically, as the Status Lens's wide ball does sideways. The map itself still never pans or zooms by hand.
+- Companies outside the current level are "away": they move with their own place under the new camera and fade out (none is destroyed).
+- Any place that holds companies has an address, even one not reached by clicking (`#/place/france`).
+- In Place, a click on empty map with a Company card open closes the card first.

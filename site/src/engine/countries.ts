@@ -23,10 +23,13 @@ export function countryMiddle(country: string): [number, number] | undefined {
     const name = NATURAL_EARTH_NAMES[country] ?? country;
     const f = features.find((x) => x.properties.name === name);
     if (!f) return undefined;
-    const g = f.geometry;
-    const parts: Polygon[] = g.type === "MultiPolygon" ? g.coordinates.map((coordinates) => ({ type: "Polygon", coordinates })) : [g as Polygon];
-    const largest = parts.reduce((a, b) => (geoArea(b) > geoArea(a) ? b : a));
-    middles.set(country, geoCentroid(largest) as [number, number]);
+    middles.set(country, geoCentroid(largestPart(f.geometry)) as [number, number]);
   }
   return middles.get(country);
+}
+
+/** The largest polygon of a shape, so overseas parts and islands are left out of its middle and its frame. */
+export function largestPart(g: Geometry): Polygon {
+  const parts: Polygon[] = g.type === "MultiPolygon" ? g.coordinates.map((coordinates) => ({ type: "Polygon", coordinates })) : [g as Polygon];
+  return parts.reduce((a, b) => (geoArea(b) > geoArea(a) ? b : a));
 }
