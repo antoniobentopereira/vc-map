@@ -48,6 +48,10 @@ _Avoid_: Industry, vertical
 Where a Portfolio company says its headquarters is, as a city and country. Legal incorporation never counts. Recorded both now and at the first investment.
 _Avoid_: Location, domicile
 
+**Founding place**:
+The city and country where a Portfolio company started. Researched only when neither HQ is known, and used only to place it on the map then.
+_Avoid_: Origin, birthplace
+
 **Status**:
 Whether a Portfolio company is operating: stealth, active, inactive or closed. Being acquired is not a status.
 _Avoid_: State
@@ -119,6 +123,10 @@ _Avoid_: Dot, bubble, node
 **Lens**:
 One way of arranging every Logo dot on the canvas, such as by Fund, Sector or Status. Switching Lens moves the dots from their current place to their new one.
 _Avoid_: Layout, view, mode
+
+**Cluster**:
+A numbered circle on the map standing for 3 or more Logo dots gathered at one place (a country, a Brazilian state or a city). The dots are folded into it, never replaced; opening it zooms in and lets them out. Fewer than 3 dots at a place are shown as Logo dots, never as a Cluster.
+_Avoid_: Bubble, marker, pin
 
 **Company card**:
 A small centered summary of one Portfolio company, opened by clicking its Logo dot, which stops moving while the card is open. It leads to the Company profile.
