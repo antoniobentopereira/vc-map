@@ -1,7 +1,8 @@
 import { dot, PHONE_BREAKPOINT, physics } from "./config";
 import { SECTORS } from "../sectors";
+import { layoutPlace, type Camera, type Cluster } from "./place";
 
-export type LensId = "float" | "fund" | "sector" | "status" | "founding-year";
+export type LensId = "float" | "fund" | "sector" | "status" | "founding-year" | "place";
 export type Point = { x: number; y: number };
 export type Insets = { top: number; right: number; bottom: number; left: number };
 export type Viewport = { width: number; height: number; insets: Insets };
@@ -13,8 +14,10 @@ export type Ball = { key: string; x: number; y: number; radius: number };
 /** A company's operating Status, as stored in the Dataset. */
 export type Status = "stealth" | "active" | "inactive" | "closed";
 export const STATUSES: readonly Status[] = ["stealth", "active", "inactive", "closed"];
-/** What a Lens needs to know about a company: its Status and its acquirer and founding year, if known. */
-export type LensCompany = { fund: string; sector: string; status: Status; acquirer?: string; yearFounded?: number };
+/** Where the map puts a company (resolved by the site data builder), with a Brazilian state for Brazil. */
+export type Place = { country: string; state?: string; city: string; lat: number; lon: number };
+/** What a Lens needs to know about a company: its Status and its acquirer, founding year and place, if known. */
+export type LensCompany = { fund: string; sector: string; status: Status; acquirer?: string; yearFounded?: number; place?: Place };
 /** A group a Lens may show as a ball, with the line icon drawn above its title, if any. */
 type Group = { name: string; icon?: string };
 
@@ -29,6 +32,12 @@ export type LensLayout = {
   scrollLeft: number;
   decorations: Decoration[];
   balls: Ball[];
+  /** Place only: the camera framing the map (map units to screen px); the engine eases to it. */
+  camera?: Camera;
+  /** Place only: the Clusters. A dot whose index a Cluster holds is folded into it and targets its center. */
+  clusters?: Cluster[];
+  /** Place only: the center of the "HQ unknown" tray, when a company has no place. */
+  tray?: Point;
 };
 
 export const deviceOf = (viewport: Viewport): Device => (viewport.width < PHONE_BREAKPOINT ? "phone" : "desktop");
@@ -46,6 +55,8 @@ export function layoutLens(lens: LensId, companies: LensCompany[], viewport: Vie
       return layoutGroups(companies.map(statusGroupOf), STATUS_GROUPS, viewport);
     case "founding-year":
       return layoutYears(companies.map((c) => c.yearFounded), viewport);
+    case "place":
+      return layoutPlace(companies, viewport);
   }
 }
 

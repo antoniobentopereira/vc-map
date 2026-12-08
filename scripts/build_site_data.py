@@ -5,14 +5,18 @@ Runs the data check first and refuses to write anything if it fails.
 One entry per Portfolio company: slug, name, Fund, website, logo path, `fields` (single-value facts as
 {value, basis, confidence, source}; a field research found nothing for is absent), `lists` (founders, markets,
 accelerators, milestones, each a list of such fields), `rounds` (each with its own provenance, USD size and
-Norte's participation: true, false or null for unknown), `first_investment` and `follow_on`. Notes are not shipped.
+Norte's participation: true, false or null for unknown), `first_investment`, `follow_on`, and `place` (where the map puts
+it: city, country, Brazilian state, lat, lon and the field it came `from`; null when unplaced). Notes are not shipped.
 """
 import json
 import re
 import unicodedata
 from pathlib import Path
 
-from check_data import CLAIM_COLUMNS, COMPANY_COLUMNS, DATA, ROOT, ROUND_COLUMNS, SECTOR_COLUMNS, _read, _read_optional, check_files
+from check_data import (
+    CLAIM_COLUMNS, COMPANY_COLUMNS, DATA, PLACE_COLUMNS, ROOT, ROUND_COLUMNS, SECTOR_COLUMNS, _place_name, _read,
+    _read_optional, check_files,
+)
 from derive import first_investment, follow_on, in_order
 from logo_circle import circle_path, has_circle_choice
 
@@ -38,7 +42,7 @@ def _unique_slugs(names):
 # Notes are never shipped.
 SINGLE_FIELDS = [
     "description", "long_description", "investment_thesis", "sub_sector", "hq", "hq_at_first_investment",
-    "year_founded", "status", "business_model", "acquirer", "acquisition_year",
+    "founding_place", "year_founded", "status", "business_model", "acquirer", "acquisition_year",
 ]
 INTEGER_FIELDS = {"year_founded", "acquisition_year"}
 LIST_FIELDS = {"founder": "founders", "market": "markets", "accelerator": "accelerators", "milestone": "milestones"}
@@ -93,6 +97,25 @@ def _round(row):
     }
 
 
+# Where the map puts a company, best first.
+PLACE_FALLBACK = ["hq", "hq_at_first_investment", "founding_place"]
+
+
+def _place(claims, places):
+    """Where the map puts a company: the first of PLACE_FALLBACK it has,
+    with coordinates and state from the place table; None when none is known."""
+    by_field = {c["field"]: c["value"] for c in claims}
+    for field in PLACE_FALLBACK:
+        row = places.get(by_field.get(field))
+        if row:
+            place = {"city": row["city"], "country": row["country"], "state": row["state"],
+                     "lat": float(row["latitude"]), "lon": float(row["longitude"]), "from": field}
+            if not place["state"]:
+                del place["state"]
+            return place
+    return None
+
+
 def build(data=DATA, root=ROOT):
     """Return the site data; exit with the check's errors if the data is not valid."""
     errors = check_files(data, root)
@@ -103,10 +126,12 @@ def build(data=DATA, root=ROOT):
     round_rows, _ = _read_optional(Path(data) / "rounds.csv", ROUND_COLUMNS)
     sectors, _ = _read(Path(data) / "sectors.csv", SECTOR_COLUMNS)
     sector_of = {r["sub_sector"].casefold(): r["sector"] for r in sectors}
+    place_rows, _ = _read_optional(Path(data) / "places.csv", PLACE_COLUMNS)
+    places = {_place_name(p): p for p in place_rows}
     slugs = _unique_slugs([r["name"] for r in rows])
     return {
         "companies": [
-            _company(slug, r, claims, round_rows, sector_of, root)
+            _company(slug, r, claims, round_rows, sector_of, places, root)
             for slug, r in zip(slugs, rows)
         ]
     }
@@ -119,7 +144,7 @@ def _logo(row, root):
     return row["logo"].removeprefix("site/")
 
 
-def _company(slug, r, claims, round_rows, sector_of, root):
+def _company(slug, r, claims, round_rows, sector_of, places, root):
     mine = [c for c in claims if c["company"] == r["name"]]
     own_rounds = in_order(x for x in round_rows if x["company"] == r["name"])
     first = first_investment(own_rounds)
@@ -135,6 +160,7 @@ def _company(slug, r, claims, round_rows, sector_of, root):
         "rounds": [_round(x) for x in own_rounds],
         "first_investment": _round(first) if first else None,
         "follow_on": follow_on(own_rounds),
+        "place": _place(mine, places),
     }
 
 

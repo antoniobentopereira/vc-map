@@ -1,11 +1,13 @@
 // The engine: PixiJS stage + a d3-force simulation that never cools. Plain TypeScript, no Svelte.
 // Float = random-walk drift + soft collisions + cursor push + soft walls. A Lens sets per-dot
-// targets the simulation pulls toward (none for Float).
+// targets the simulation pulls toward (none for Float). The Place Lens adds a camera over a line map, and Clusters
+// that dots fold into (they shrink behind it; no dot is ever created or destroyed by a Lens).
 import { Application, Assets, Circle, Container, Graphics, Rectangle, Sprite, Text, Texture } from "pixi.js";
 import { forceCollide, forceSimulation, type Simulation, type SimulationNodeDatum } from "d3-force";
 import { dot, physics, tokens } from "./config";
 import { drawIcon } from "./icons";
 import { deviceOf, layoutLens, type Decoration, type Insets, type LensCompany, type LensId, type Point, type Viewport } from "./lens";
+import { frame, WORLD, type Camera, type Cluster } from "./place";
 
 export type EngineCompany = LensCompany & { slug: string; name: string; logoUrl: string };
 
@@ -20,7 +22,15 @@ type Node = SimulationNodeDatum & {
   ring: Graphics;
   source: Texture; // the raw logo
   baked?: Texture;
+  folded: boolean; // gathered into a Cluster: shrinks behind it once there
+  hover: boolean;
 };
+
+/** How long the Place camera takes to ease from the whole world to its frame. */
+const CAMERA_MS = 1200;
+/** A folded dot's size, relative to a full one: small enough to hide behind its Cluster. */
+const FOLDED_SCALE = 0.3;
+const reducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -40,6 +50,11 @@ export class Engine {
   private radius: number = dot.radiusDesktop;
   private dots = new Container();
   private titles = new Container(); // Lens decorations, above the dots
+  private map = new Container(); // the Place line map, in map units under the camera, behind the dots
+  private clusters = new Container(); // Place Clusters, above the dots they fold
+  private clusterAt = new Map<Container, Point>(); // each Cluster's center under the final camera
+  /** The Place camera: eases from `from` to `to`, starting at `start`. */
+  private camera: { from: Camera; to: Camera; start: number } | null = null;
   private host!: HTMLElement;
   private shrinkTimer = 0;
 
@@ -59,14 +74,15 @@ export class Engine {
     host.appendChild(this.app.canvas);
     // Pixi blocks touch scrolling on its canvas; allow vertical panning so a tall stage can scroll on phones.
     this.app.canvas.style.touchAction = "pan-y";
-    this.app.stage.addChild(this.dots, this.titles);
+    this.app.stage.addChild(this.map, this.dots, this.clusters, this.titles);
+    this.map.alpha = 0;
 
     this.sim = forceSimulation<Node>([])
       .alpha(1)
       .alphaDecay(0) // never cools down
       .alphaMin(0)
       .velocityDecay(physics.damping)
-      .force("collide", forceCollide<Node>(() => this.radius + physics.collidePad).strength(physics.collideStrength).iterations(2))
+      .force("collide", forceCollide<Node>(this.collideRadius).strength(physics.collideStrength).iterations(2))
       .force("drift", () => this.drift())
       .force("lens", () => this.lensPull())
       .force("cursor", () => this.cursor())
@@ -98,7 +114,12 @@ export class Engine {
         this.sim.tick();
         acc -= physics.stepMs;
       }
-      for (const n of this.nodes) n.view.position.set(n.x!, n.y!);
+      this.moveCamera();
+      for (const n of this.nodes) {
+        n.view.position.set(n.x!, n.y!);
+        const s = n.folded && this.near(n) ? FOLDED_SCALE : n.hover ? 1.12 : 1;
+        n.view.scale.set(lerp(n.view.scale.x, s, 0.15));
+      }
     });
   }
 
@@ -128,6 +149,8 @@ export class Engine {
         x: Math.random() * width,
         y: Math.random() * height,
         delay: 0,
+        folded: false,
+        hover: false,
         view,
         art,
         ring,
@@ -138,8 +161,8 @@ export class Engine {
         this.pause(company.slug);
         this.onDotClick(company.slug);
       });
-      view.on("pointerover", () => view.scale.set(1.12));
-      view.on("pointerout", () => view.scale.set(1));
+      view.on("pointerover", () => (node.hover = true));
+      view.on("pointerout", () => (node.hover = false));
       this.dots.addChild(view);
       return node;
     });
@@ -175,10 +198,13 @@ export class Engine {
     return changed;
   }
 
+  /** Folded dots pile up at their Cluster's center, so they stop colliding. */
+  private collideRadius = (n: Node) => (n.folded ? 0 : this.radius + physics.collidePad);
+
   /** d3's collide force caches each node's radius when its radius function is set, so set it again. */
   private refreshCollide() {
     (this.sim?.force("collide") as ReturnType<typeof forceCollide<Node>> | undefined)
-      ?.radius(() => this.radius + physics.collidePad)
+      ?.radius(this.collideRadius)
       .strength(physics.collideStrength);
   }
 
@@ -199,8 +225,109 @@ export class Engine {
         n.target = layout.targets[i] ?? undefined;
       }
     });
+    const folded = new Set(layout.clusters?.flatMap((c) => c.ids));
+    this.nodes.forEach((n, i) => {
+      n.folded = folded.has(i);
+      n.view.eventMode = n.folded ? "none" : "static";
+    });
+    this.refreshCollide();
+    const entering = !!layout.camera && (this.lens !== lens || !this.camera);
     this.lens = lens;
-    this.drawTitles(layout.decorations, relayout);
+    this.setCamera(layout.camera, relayout && !entering);
+    // On the map, names appear once the camera has settled on them.
+    this.drawTitles(layout.decorations, relayout, layout.camera && !relayout && !reducedMotion() ? CAMERA_MS : physics.transitionMs * 0.5);
+    this.drawClusters(layout.clusters ?? [], relayout);
+  }
+
+  /**
+   * Point the Place camera at a frame. Entering the map it starts on the whole world and eases in (already framed
+   * under reduced motion, or when only re-laying out); leaving it, the map fades out.
+   */
+  private setCamera(to: Camera | undefined, jump: boolean) {
+    if (!to) {
+      if (this.camera) fadeTo(this.map, 0, 300);
+      this.camera = null;
+      return;
+    }
+    void this.loadMap();
+    const from = jump || reducedMotion() ? to : this.camera ? this.cameraNow() : frame(WORLD, this.viewport);
+    if (!this.camera) fadeTo(this.map, 1, 400);
+    this.camera = { from, to, start: performance.now() };
+    this.moveCamera();
+  }
+
+  private mapLoaded = false;
+  /** The world outlines are a separate chunk, fetched the first time the map is shown. */
+  private async loadMap() {
+    if (this.mapLoaded) return;
+    this.mapLoaded = true;
+    const { drawWorld } = await import("./map");
+    this.map.addChild(drawWorld());
+  }
+
+  private cameraNow(): Camera {
+    const c = this.camera!;
+    const t = ease(clamp((performance.now() - c.start) / CAMERA_MS, 0, 1));
+    return { k: lerp(c.from.k, c.to.k, t), x: lerp(c.from.x, c.to.x, t), y: lerp(c.from.y, c.to.y, t) };
+  }
+
+  /** Where a point laid out under the final camera is right now, while the camera is still easing there. */
+  private onCamera(p: Point): Point {
+    if (!this.camera) return p;
+    const now = this.cameraNow(), to = this.camera.to;
+    return { x: ((p.x - to.x) / to.k) * now.k + now.x, y: ((p.y - to.y) / to.k) * now.k + now.y };
+  }
+
+  private moveCamera() {
+    if (!this.camera) return;
+    const now = this.cameraNow();
+    this.map.scale.set(now.k);
+    this.map.position.set(now.x, now.y);
+    for (const [view, at] of this.clusterAt) {
+      const p = this.onCamera(at);
+      view.position.set(p.x, p.y);
+    }
+  }
+
+  /** A dot's target as it stands this frame: on the map it rides the camera; the HQ-unknown tray does not. */
+  private targetOf(n: Node): Point {
+    return this.camera && n.company.place ? this.onCamera(n.target!) : n.target!;
+  }
+
+  /** Close enough to its Cluster to fold away behind it. */
+  private near(n: Node) {
+    if (!n.target) return false;
+    const t = this.targetOf(n);
+    return Math.hypot(n.x! - t.x, n.y! - t.y) < 2 * this.radius;
+  }
+
+  /** Cream circles with a brown hairline and count, yellow under the pointer; they fade in as their dots arrive. */
+  private drawClusters(clusters: Cluster[], relayout: boolean) {
+    fadeOutAll(this.clusters, this.app.stage, this.app.stage.getChildIndex(this.titles));
+    this.clusterAt.clear();
+    for (const c of clusters) {
+      const view = new Container();
+      const disc = new Graphics();
+      const paint = (fill: number) => disc.clear().circle(0, 0, c.radius).fill(fill).stroke({ width: 1, color: tokens.brown, alignment: 0.5 });
+      paint(tokens.cream);
+      const count = new Text({
+        text: String(c.count),
+        style: { fontFamily: "Bricolage Grotesque", fontSize: clamp(c.radius * 0.6, 13, 30), fontWeight: "600", fill: tokens.brown },
+      });
+      count.anchor.set(0.5);
+      view.addChild(disc, count);
+      view.eventMode = "static";
+      view.hitArea = new Circle(0, 0, c.radius);
+      view.on("pointerover", () => paint(tokens.yellow));
+      view.on("pointerout", () => paint(tokens.cream));
+      // Opening a Cluster comes with the drill-down; until then a click on one does nothing.
+      view.on("pointertap", (e) => e.stopPropagation());
+      this.clusters.addChild(view);
+      this.clusterAt.set(view, { x: c.x, y: c.y });
+      view.alpha = relayout ? 1 : 0;
+      if (!relayout) fadeTo(view, 1, 400, physics.transitionMs * 0.4);
+    }
+    this.moveCamera();
   }
 
   /**
@@ -222,24 +349,10 @@ export class Engine {
     } else apply();
   }
 
-  /** Ball titles fade in once the dots have mostly arrived (immediately when only re-laying out). */
-  private drawTitles(decorations: Decoration[], relayout: boolean) {
-    const olds = this.titles.removeChildren();
-    if (olds.length) {
-      // Old titles fade out on their own layer instead of vanishing.
-      const layer = new Container();
-      layer.addChild(...olds);
-      this.titles.parent?.addChild(layer);
-      const t0 = performance.now();
-      const out = () => {
-        const a = 1 - clamp((performance.now() - t0) / 180, 0, 1);
-        layer.alpha = a;
-        if (a > 0) requestAnimationFrame(out);
-        else layer.destroy({ children: true });
-      };
-      out();
-    }
-    const start = performance.now() + (relayout ? -Infinity : physics.transitionMs * 0.5);
+  /** Titles fade in after `delay` ms, once the dots have mostly arrived (immediately when only re-laying out). */
+  private drawTitles(decorations: Decoration[], relayout: boolean, delay: number) {
+    fadeOutAll(this.titles, this.app.stage);
+    const start = performance.now() + (relayout ? -Infinity : delay);
     for (const d of decorations) {
       const text = new Text({
         text: d.text,
@@ -355,6 +468,7 @@ export class Engine {
     const now = performance.now();
     for (const n of this.nodes) {
       if (!n.target) continue;
+      const target = this.targetOf(n);
       const t = (now - this.lensStart - n.delay) / physics.transitionMs;
       if (t <= 0) continue;
       let s: number;
@@ -366,8 +480,8 @@ export class Engine {
         }
         s = physics.lensPull * Math.sin(Math.min(1, t / 1.6) * Math.PI);
       }
-      n.vx! += (n.target.x - n.x!) * s;
-      n.vy! += (n.target.y - n.y!) * s;
+      n.vx! += (target.x - n.x!) * s;
+      n.vy! += (target.y - n.y!) * s;
     }
   }
 
@@ -410,4 +524,39 @@ export class Engine {
       }
     }
   }
+}
+
+const fading = new WeakMap<Container, number>();
+/** Ease an object's alpha to a value over `ms`, after `delay` ms. A later fade of the same object takes over. */
+function fadeTo(obj: Container, to: number, ms: number, delay = 0) {
+  const id = (fading.get(obj) ?? 0) + 1;
+  fading.set(obj, id);
+  const t0 = performance.now() + delay;
+  let from: number | null = null;
+  const step = () => {
+    if (obj.destroyed || fading.get(obj) !== id) return;
+    if (performance.now() < t0) return void requestAnimationFrame(step);
+    from ??= obj.alpha;
+    const t = clamp((performance.now() - t0) / ms, 0, 1);
+    obj.alpha = lerp(from, to, t);
+    if (t < 1) requestAnimationFrame(step);
+  };
+  step();
+}
+
+/** Move a layer's children onto a layer of their own that fades out and is then destroyed, instead of vanishing. */
+function fadeOutAll(from: Container, stage: Container, index = stage.children.length) {
+  const olds = from.removeChildren();
+  if (!olds.length) return;
+  const layer = new Container();
+  layer.addChild(...olds);
+  stage.addChildAt(layer, Math.min(index, stage.children.length));
+  const t0 = performance.now();
+  const out = () => {
+    const a = 1 - clamp((performance.now() - t0) / 180, 0, 1);
+    layer.alpha = a;
+    if (a > 0) requestAnimationFrame(out);
+    else layer.destroy({ children: true });
+  };
+  out();
 }

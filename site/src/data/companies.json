@@ -283,7 +283,15 @@
     "confidence": "high",
     "source": "https://startups.com.br/negocios/ng-cash-levanta-us-10-mi-em-rodada-seed-com-a16z-e-monashees/"
    },
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "credaluga",
@@ -474,7 +482,15 @@
     "confidence": "high",
     "source": "https://www.bloomberglinea.com.br/startups/credaluga-capta-r-25-mi-para-melhorar-analise-de-inquilinos-para-imobiliarias/"
    },
-   "follow_on": true
+   "follow_on": true,
+   "place": {
+    "city": "Barueri",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.51056,
+    "lon": -46.87611,
+    "from": "hq"
+   }
   },
   {
    "slug": "flieber",
@@ -654,7 +670,14 @@
     "confidence": "medium",
     "source": "https://www.crunchbase.com/organization/flieber/financial_details"
    },
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "New York",
+    "country": "United States",
+    "lat": 40.71427,
+    "lon": -74.00597,
+    "from": "hq"
+   }
   },
   {
    "slug": "tempo",
@@ -686,6 +709,12 @@
      "basis": "estimated",
      "confidence": "medium",
      "source": "https://startups.com.br/negocios/rodada-de-investimento/tempo-conclui-rodada-e-levanta-us-45m-para-seu-assistente-pessoal-no-whatsapp/"
+    },
+    "founding_place": {
+     "value": "São Paulo, Brazil",
+     "basis": "estimated",
+     "confidence": "medium",
+     "source": "https://juliadeluca.substack.com/p/startups-to-watch-and-tech-talents-61e"
     },
     "year_founded": {
      "value": 2024,
@@ -810,7 +839,15 @@
     "confidence": "medium",
     "source": "https://startups.com.br/negocios/rodada-de-investimento/tempo-conclui-rodada-e-levanta-us-45m-para-seu-assistente-pessoal-no-whatsapp/"
    },
-   "follow_on": false
+   "follow_on": false,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "founding_place"
+   }
   },
   {
    "slug": "gatekeeper",
@@ -976,7 +1013,14 @@
     }
    ],
    "first_investment": null,
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "Bogotá",
+    "country": "Colombia",
+    "lat": 4.60971,
+    "lon": -74.08175,
+    "from": "hq"
+   }
   },
   {
    "slug": "nomo",
@@ -1205,7 +1249,15 @@
     "confidence": "medium",
     "source": "https://startupi.com.br/2021/11/operadora-movel-digital-recebe-aporte-de-r-14-milhoes-liderado-pela-iporanga-ventures/"
    },
-   "follow_on": false
+   "follow_on": false,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "kanastra",
@@ -1441,7 +1493,15 @@
     "confidence": "high",
     "source": "https://braziljournal.com/kanastra-quer-construir-o-backoffice-dos-investimentos-alternativos/"
    },
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "Uberlândia",
+    "country": "Brazil",
+    "state": "MG",
+    "lat": -18.91861,
+    "lon": -48.27722,
+    "from": "hq"
+   }
   },
   {
    "slug": "dolado",
@@ -1637,7 +1697,15 @@
     "confidence": "medium",
     "source": "https://startupi.com.br/2020/12/startup-dolado-focada-na-digitalizacao-das-pmes-de-regioes-perifericas-e-pequenas-cidades-recebe-aporte-de-us22-milhoes/"
    },
-   "follow_on": false
+   "follow_on": false,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "ume",
@@ -1939,7 +2007,15 @@
     "confidence": "high",
     "source": "https://braziljournal.com/ume-quer-levar-seu-crediario-digital-do-norte-ao-nordeste/"
    },
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "Belo Horizonte",
+    "country": "Brazil",
+    "state": "MG",
+    "lat": -19.92083,
+    "lon": -43.93778,
+    "from": "hq"
+   }
   },
   {
    "slug": "nexa",
@@ -2135,7 +2211,15 @@
     "confidence": "low",
     "source": "https://startups.com.br/negocios/rodada-de-investimento/nexa-capta-r-25m-para-levar-tokenizacao-de-ativos-aos-family-offices/"
    },
-   "follow_on": true
+   "follow_on": true,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "flash",
@@ -2396,7 +2480,15 @@
     }
    ],
    "first_investment": null,
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "syntage",
@@ -2541,7 +2633,14 @@
     }
    ],
    "first_investment": null,
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "Mexico City",
+    "country": "Mexico",
+    "lat": 19.42847,
+    "lon": -99.12766,
+    "from": "hq"
+   }
   },
   {
    "slug": "unxpose",
@@ -2687,7 +2786,15 @@
     }
    ],
    "first_investment": null,
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "iniciador",
@@ -2878,7 +2985,15 @@
     "confidence": "high",
     "source": "https://braziljournal.com/a-rodada-da-iniciador-uma-infra-do-pix-que-mostra-o-potencial-do-open-finance/"
    },
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "carbonext",
@@ -3050,7 +3165,15 @@
     }
    ],
    "first_investment": null,
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "better-drinks",
@@ -3257,7 +3380,15 @@
     "confidence": "medium",
     "source": "https://supervarejo.com.br/varejo/ex-executivos-da-ambev-criam-holding-de-bebidas-que-agrega-cinco-marcas-do-setor"
    },
-   "follow_on": false
+   "follow_on": false,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "cubbo",
@@ -3456,7 +3587,14 @@
     }
    ],
    "first_investment": null,
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "Mexico City",
+    "country": "Mexico",
+    "lat": 19.42847,
+    "lon": -99.12766,
+    "from": "hq"
+   }
   },
   {
    "slug": "tractian",
@@ -3774,7 +3912,14 @@
     "confidence": "high",
     "source": "https://startupi.com.br/tractian-startup-de-solucoes-para-a-industria-recebe-aporte-de-r2-milhoes/"
    },
-   "follow_on": true
+   "follow_on": true,
+   "place": {
+    "city": "Atlanta",
+    "country": "United States",
+    "lat": 33.749,
+    "lon": -84.38798,
+    "from": "hq"
+   }
   },
   {
    "slug": "frizata",
@@ -3960,7 +4105,14 @@
     "confidence": "high",
     "source": "https://braziljournal.com/frizata-a-marca-d2c-para-os-vegetarianos-flexiveis/"
    },
-   "follow_on": false
+   "follow_on": false,
+   "place": {
+    "city": "Rosario",
+    "country": "Argentina",
+    "lat": -32.94682,
+    "lon": -60.63932,
+    "from": "hq"
+   }
   },
   {
    "slug": "lerian",
@@ -4155,7 +4307,15 @@
     "confidence": "high",
     "source": "https://braziljournal.com/lerian-quer-criar-o-primeiro-core-bancario-de-codigo-aberto-do-mundo/"
    },
-   "follow_on": true
+   "follow_on": true,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "crown",
@@ -4339,7 +4499,15 @@
     "confidence": "high",
     "source": "https://startups.com.br/negocios/cripto/fintech-lanca-stablecoin-apos-levantar-seed-de-us-81m/"
    },
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "newtail",
@@ -4517,7 +4685,15 @@
     }
    ],
    "first_investment": null,
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "Rio de Janeiro",
+    "country": "Brazil",
+    "state": "RJ",
+    "lat": -22.90642,
+    "lon": -43.18223,
+    "from": "hq"
+   }
   },
   {
    "slug": "pier",
@@ -4739,7 +4915,15 @@
     }
    ],
    "first_investment": null,
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "iorq",
@@ -4900,7 +5084,15 @@
     "confidence": "high",
     "source": "https://startups.com.br/negocios/nova-fintech-de-patrick-sigrist-capta-r-35m-para-reinventar-o-credito-b2b/"
    },
-   "follow_on": false
+   "follow_on": false,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "the-coffee",
@@ -5147,7 +5339,15 @@
     "confidence": "high",
     "source": "https://neofeed.com.br/startups/microcafeteria-tecnologica-capta-r-28-milhoes-e-prepara-expansao-internacional/"
    },
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "Curitiba",
+    "country": "Brazil",
+    "state": "PR",
+    "lat": -25.42778,
+    "lon": -49.27306,
+    "from": "hq"
+   }
   },
   {
    "slug": "bhub",
@@ -5396,7 +5596,15 @@
     "confidence": "high",
     "source": "https://startups.com.br/negocios/bhub-faz-extensao-da-serie-a-e-levanta-mais-r-40-mi/"
    },
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "stark-bank",
@@ -5605,7 +5813,15 @@
     "confidence": "high",
     "source": "https://startups.com.br/negocios/stark-bank-faz-rodada-com-solo-vc-lachy-groom-para-conquistar-grandes-empresas/"
    },
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "jota",
@@ -5805,7 +6021,15 @@
     "confidence": "high",
     "source": "https://startups.com.br/negocios/rodada-de-investimento/jota-capta-us-89m-para-levar-banco-no-whatsapp-a-pmes/"
    },
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "nomad",
@@ -6038,7 +6262,15 @@
     }
    ],
    "first_investment": null,
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "kovi",
@@ -6304,7 +6536,15 @@
     "confidence": "high",
     "source": "https://startups.com.br/negocios/kovi-levanta-r-500-mi-para-popularizar-carro-por-assinatura/"
    },
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "nekt",
@@ -6521,7 +6761,15 @@
     "confidence": "high",
     "source": "https://startups.com.br/negocios/rodada-de-investimento/nekt-capta-mais-r-13m-tres-meses-apos-rodada-de-r-5m/"
    },
-   "follow_on": false
+   "follow_on": false,
+   "place": {
+    "city": "Florianópolis",
+    "country": "Brazil",
+    "state": "SC",
+    "lat": -27.59667,
+    "lon": -48.54917,
+    "from": "hq"
+   }
   },
   {
    "slug": "liti",
@@ -6695,7 +6943,15 @@
     "confidence": "high",
     "source": "https://startups.com.br/negocios/liti-levanta-pomposo-seed-de-r-21-milhoes-para-expandir-operacao/"
    },
-   "follow_on": false
+   "follow_on": false,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "alchemy",
@@ -6814,7 +7070,15 @@
    },
    "rounds": [],
    "first_investment": null,
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "null-platform",
@@ -6967,7 +7231,8 @@
     }
    ],
    "first_investment": null,
-   "follow_on": null
+   "follow_on": null,
+   "place": null
   },
   {
    "slug": "comunicain",
@@ -7121,7 +7386,15 @@
     "confidence": "high",
     "source": "https://www.bloomberglinea.com.br/2021/12/08/startup-comunicain-recebe-investimento-seed-de-r-10-milhoes/"
    },
-   "follow_on": false
+   "follow_on": false,
+   "place": {
+    "city": "Curitiba",
+    "country": "Brazil",
+    "state": "PR",
+    "lat": -25.42778,
+    "lon": -49.27306,
+    "from": "hq"
+   }
   },
   {
    "slug": "kamino",
@@ -7326,7 +7599,15 @@
     "confidence": "high",
     "source": "https://www.bloomberglinea.com.br/2022/03/15/kamino-capta-us-61-milhoes-para-explorar-infraestrutura-para-startups/"
    },
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "ximple",
@@ -7482,7 +7763,14 @@
     }
    ],
    "first_investment": null,
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "Mexico City",
+    "country": "Mexico",
+    "lat": 19.42847,
+    "lon": -99.12766,
+    "from": "hq"
+   }
   },
   {
    "slug": "zax",
@@ -7664,7 +7952,15 @@
     }
    ],
    "first_investment": null,
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "yuno",
@@ -7988,7 +8284,14 @@
     }
    ],
    "first_investment": null,
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "New York",
+    "country": "United States",
+    "lat": 40.71427,
+    "lon": -74.00597,
+    "from": "hq"
+   }
   },
   {
    "slug": "baze",
@@ -8094,7 +8397,15 @@
    },
    "rounds": [],
    "first_investment": null,
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "pomelo",
@@ -8387,7 +8698,14 @@
     }
    ],
    "first_investment": null,
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "Buenos Aires",
+    "country": "Argentina",
+    "lat": -34.61315,
+    "lon": -58.37723,
+    "from": "hq"
+   }
   },
   {
    "slug": "lemon-energia",
@@ -8612,7 +8930,15 @@
     }
    ],
    "first_investment": null,
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "morado",
@@ -8776,7 +9102,14 @@
     }
    ],
    "first_investment": null,
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "Bogotá",
+    "country": "Colombia",
+    "lat": 4.60971,
+    "lon": -74.08175,
+    "from": "hq"
+   }
   },
   {
    "slug": "stay",
@@ -8955,7 +9288,15 @@
     "confidence": "high",
     "source": "https://timesbrasil.com.br/brasil/stay-capta-r-30-milhoes-em-rodada-liderada-pela-citrino-para-expandir-previdencia-corporativa/"
    },
-   "follow_on": false
+   "follow_on": false,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "skelt",
@@ -9124,7 +9465,15 @@
     }
    ],
    "first_investment": null,
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "Curitiba",
+    "country": "Brazil",
+    "state": "PR",
+    "lat": -25.42778,
+    "lon": -49.27306,
+    "from": "hq"
+   }
   },
   {
    "slug": "loopi",
@@ -9302,7 +9651,15 @@
     "confidence": "medium",
     "source": "https://www.projetodraft.com/quer-investir-em-criptomoedas-a-loopipay-ajuda-os-usuarios-a-comprar-e-vender-tokens-de-cripto-via-pix/"
    },
-   "follow_on": false
+   "follow_on": false,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "elvenworks",
@@ -9456,7 +9813,15 @@
    },
    "rounds": [],
    "first_investment": null,
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "Barueri",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.51056,
+    "lon": -46.87611,
+    "from": "hq"
+   }
   },
   {
    "slug": "dr-jones",
@@ -9665,7 +10030,15 @@
     "confidence": "high",
     "source": "https://braziljournal.com/com-nova-rodada-dr-jones-quer-fazer-espuma-com-marketing-afiado/"
    },
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "vetto",
@@ -9852,7 +10225,14 @@
     "confidence": "high",
     "source": "https://www.baguete.com.br/noticias/start-carreiras-capta-r-13-milhoes"
    },
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "San Francisco",
+    "country": "United States",
+    "lat": 37.77493,
+    "lon": -122.41942,
+    "from": "hq"
+   }
   },
   {
    "slug": "omni-saude",
@@ -10071,7 +10451,15 @@
     "confidence": "high",
     "source": "https://startups.com.br/negocios/healthtechs/omni-saude-faz-3a-rodada-em-15-meses-e-soma-r-16m-em-aportes/"
    },
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "deco",
@@ -10239,7 +10627,15 @@
     }
    ],
    "first_investment": null,
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "Rio de Janeiro",
+    "country": "Brazil",
+    "state": "RJ",
+    "lat": -22.90642,
+    "lon": -43.18223,
+    "from": "hq"
+   }
   },
   {
    "slug": "buser",
@@ -10497,7 +10893,15 @@
     }
    ],
    "first_investment": null,
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "bia",
@@ -10706,7 +11110,14 @@
     }
    ],
    "first_investment": null,
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "Bogotá",
+    "country": "Colombia",
+    "lat": 4.60971,
+    "lon": -74.08175,
+    "from": "hq"
+   }
   },
   {
    "slug": "robbin",
@@ -10866,7 +11277,15 @@
     "confidence": "high",
     "source": "https://startups.com.br/negocios/fintech/fintech-robbin-capta-us-8m-com-canary-atlantico-e-caravela/"
    },
-   "follow_on": false
+   "follow_on": false,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "trybe",
@@ -11140,7 +11559,15 @@
     "confidence": "high",
     "source": "https://www.contxto.com/en/brazil/trybe-raises-9-million-investment-software-school/"
    },
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "Belo Horizonte",
+    "country": "Brazil",
+    "state": "MG",
+    "lat": -19.92083,
+    "lon": -43.93778,
+    "from": "hq"
+   }
   },
   {
    "slug": "destaxa",
@@ -11313,7 +11740,15 @@
     "confidence": "medium",
     "source": "https://startups.com.br/negocios/fintech/fintech-destaxa-levanta-r-30-milhoes-com-astella/"
    },
-   "follow_on": false
+   "follow_on": false,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "patagon-ai",
@@ -11542,7 +11977,14 @@
     "confidence": "high",
     "source": "https://braziljournal.com/a-patagonai-quer-aposentar-os-chatbots-com-seus-agentes-de-ai"
    },
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "Buenos Aires",
+    "country": "Argentina",
+    "lat": -34.61315,
+    "lon": -58.37723,
+    "from": "hq"
+   }
   },
   {
    "slug": "backchannel",
@@ -11727,7 +12169,15 @@
     "confidence": "high",
     "source": "https://braziljournal.com/estoque-encalhado-a-backchannel-quer-resolver-seu-problema"
    },
-   "follow_on": true
+   "follow_on": true,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "igual",
@@ -11839,7 +12289,15 @@
    },
    "rounds": [],
    "first_investment": null,
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "Curitiba",
+    "country": "Brazil",
+    "state": "PR",
+    "lat": -25.42778,
+    "lon": -49.27306,
+    "from": "hq"
+   }
   },
   {
    "slug": "180-insurance",
@@ -12078,7 +12536,15 @@
     "confidence": "high",
     "source": "https://neofeed.com.br/startups/prestes-a-estrear-no-mercado-180o-seguros-capta-r-44-milhoes/"
    },
-   "follow_on": true
+   "follow_on": true,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "henry",
@@ -12309,7 +12775,14 @@
     }
    ],
    "first_investment": null,
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "Buenos Aires",
+    "country": "Argentina",
+    "lat": -34.61315,
+    "lon": -58.37723,
+    "from": "hq"
+   }
   },
   {
    "slug": "salu",
@@ -12497,7 +12970,15 @@
     "confidence": "high",
     "source": "https://braziljournal.com/salu-simplifica-a-saude-ocupacional-mas-isso-e-so-a-porta-de-entrada"
    },
-   "follow_on": false
+   "follow_on": false,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "vaas",
@@ -12657,7 +13138,14 @@
     }
    ],
    "first_investment": null,
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "Bogotá",
+    "country": "Colombia",
+    "lat": 4.60971,
+    "lon": -74.08175,
+    "from": "hq"
+   }
   },
   {
    "slug": "refer",
@@ -12801,7 +13289,14 @@
     "confidence": "low",
     "source": "https://ecosistemastartup.com/?p=94425"
    },
-   "follow_on": false
+   "follow_on": false,
+   "place": {
+    "city": "Palo Alto",
+    "country": "United States",
+    "lat": 37.44188,
+    "lon": -122.14302,
+    "from": "hq"
+   }
   },
   {
    "slug": "malga",
@@ -13034,7 +13529,15 @@
     "confidence": "high",
     "source": "https://startups.com.br/noticias/plug-vira-malga-e-se-posiciona-como-infraestrutura-inteligente-de-pagamentos/"
    },
-   "follow_on": true
+   "follow_on": true,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "tapi",
@@ -13238,7 +13741,14 @@
     }
    ],
    "first_investment": null,
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "Buenos Aires",
+    "country": "Argentina",
+    "lat": -34.61315,
+    "lon": -58.37723,
+    "from": "hq"
+   }
   },
   {
    "slug": "cayena",
@@ -13471,7 +13981,15 @@
     "confidence": "medium",
     "source": "https://exame.com/exame-in/cayena-startup-capta-r-20-mi-para-apimentar-o-mercado-de-alimentacao/"
    },
-   "follow_on": true
+   "follow_on": true,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "quansa",
@@ -13653,7 +14171,15 @@
     "confidence": "high",
     "source": "https://neofeed.com.br/blog/home/startup-que-acaba-de-chegar-ao-brasil-e-a-nova-aposta-da-sequoia-na-america-latina/"
    },
-   "follow_on": false
+   "follow_on": false,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "sanii",
@@ -13833,7 +14359,15 @@
     "confidence": "high",
     "source": "https://startups.com.br/negocios/healthtechs/sanii-capta-r-8m-com-valor-capital-para-melhorar-a-qualidade-de-vida-dos-idosos/"
    },
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "vendah",
@@ -14015,7 +14549,15 @@
     "confidence": "high",
     "source": "https://startupi.com.br/?p=238502"
    },
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "jitter",
@@ -14161,7 +14703,14 @@
    },
    "rounds": [],
    "first_investment": null,
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "Paris",
+    "country": "France",
+    "lat": 48.85341,
+    "lon": 2.3488,
+    "from": "hq"
+   }
   },
   {
    "slug": "norma",
@@ -14274,7 +14823,15 @@
    },
    "rounds": [],
    "first_investment": null,
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "caveo",
@@ -14464,7 +15021,15 @@
     "confidence": "high",
     "source": "https://startups.com.br/negocios/rodada-de-investimento/caveo-fecha-serie-a-em-us-10m-com-chegada-de-family-office/"
    },
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "level-ai",
@@ -14656,7 +15221,15 @@
     "confidence": "high",
     "source": "https://www.baguete.com.br/noticias/neuralmed-recebe-aporte-de-r-32-milhoes"
    },
-   "follow_on": true
+   "follow_on": true,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "jusfy",
@@ -14885,7 +15458,15 @@
     "confidence": "high",
     "source": "https://startups.com.br/negocios/startups-juridica-jusfy-capta-r-7-mi-com-saasholic-norte-e-harvard/"
    },
-   "follow_on": true
+   "follow_on": true,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "elevva",
@@ -15076,7 +15657,14 @@
     "confidence": "high",
     "source": "https://www.forbesargentina.com/innovacion/tres-argentinos-levantaron-30-millones-dolares-inversiones-mejorar-e-commerce-latinoamerica-n15879/amp"
    },
-   "follow_on": false
+   "follow_on": false,
+   "place": {
+    "city": "Buenos Aires",
+    "country": "Argentina",
+    "lat": -34.61315,
+    "lon": -58.37723,
+    "from": "hq"
+   }
   },
   {
    "slug": "botcity",
@@ -15269,7 +15857,15 @@
     "confidence": "high",
     "source": "https://www.bloomberglinea.com.br/2021/12/17/startup-botcity-recebe-aporte-de-r-15-milhoes-da-astella-com-softbank/"
    },
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "Campinas",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -22.90556,
+    "lon": -47.06083,
+    "from": "hq"
+   }
   },
   {
    "slug": "hyperplane",
@@ -15464,7 +16060,14 @@
     "confidence": "high",
     "source": "https://www.maginative.com/article/hyperplane-emerges-from-stealth-to-bring-personalized-banking-experiences/"
    },
-   "follow_on": false
+   "follow_on": false,
+   "place": {
+    "city": "San Francisco",
+    "country": "United States",
+    "lat": 37.77493,
+    "lon": -122.41942,
+    "from": "hq"
+   }
   },
   {
    "slug": "doji",
@@ -15697,7 +16300,15 @@
     "confidence": "high",
     "source": "https://startupi.com.br/startup-capta-us-3-milhoes-para-transformar-o-mercado-global-de-produtos-usados/"
    },
-   "follow_on": true
+   "follow_on": true,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "mecanizou",
@@ -15861,7 +16472,15 @@
     }
    ],
    "first_investment": null,
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "osana-salud",
@@ -16029,7 +16648,14 @@
     }
    ],
    "first_investment": null,
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "Buenos Aires",
+    "country": "Argentina",
+    "lat": -34.61315,
+    "lon": -58.37723,
+    "from": "hq"
+   }
   },
   {
    "slug": "suridata",
@@ -16130,7 +16756,15 @@
    },
    "rounds": [],
    "first_investment": null,
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "brendi",
@@ -16295,7 +16929,15 @@
     "confidence": "medium",
     "source": "https://www.techloy.com/week-29-latam-startup-funding-brendi/"
    },
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "São José dos Campos",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.17944,
+    "lon": -45.88694,
+    "from": "hq"
+   }
   },
   {
    "slug": "avra",
@@ -16448,7 +17090,15 @@
     "confidence": "medium",
     "source": "https://latamlist.com/ai-for-smes-avra-raises-2m"
    },
-   "follow_on": false
+   "follow_on": false,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "musa",
@@ -16582,7 +17232,15 @@
    },
    "rounds": [],
    "first_investment": null,
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "attach-media-partners",
@@ -16614,6 +17272,12 @@
      "basis": "estimated",
      "confidence": "medium",
      "source": "https://www.attachmp.com"
+    },
+    "founding_place": {
+     "value": "São Paulo, Brazil",
+     "basis": "estimated",
+     "confidence": "medium",
+     "source": "https://brasilapi.com.br/api/cnpj/v1/46320428000112"
     },
     "year_founded": {
      "value": 2021,
@@ -16663,7 +17327,15 @@
    },
    "rounds": [],
    "first_investment": null,
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "founding_place"
+   }
   },
   {
    "slug": "assis",
@@ -16827,7 +17499,15 @@
     "confidence": "medium",
     "source": "https://startups.com.br/negocios/rodada-de-investimento/powered-by-chatgpt-assis-faz-1a-rodada-e-capta-r-275-mi/"
    },
-   "follow_on": false
+   "follow_on": false,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "zivo",
@@ -17006,7 +17686,15 @@
     "confidence": "high",
     "source": "https://startups.com.br/negocios/venture-capital/startup-comp-capta-r-14-mi-com-banco-de-dados-sobre-salarios/"
    },
-   "follow_on": false
+   "follow_on": false,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "aravita",
@@ -17179,7 +17867,15 @@
     "confidence": "high",
     "source": "https://www.baguete.com.br/noticias/31/03/2023/aravita-recebe-aporte-de-r-12-milhoes"
    },
-   "follow_on": false
+   "follow_on": false,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "capa",
@@ -17324,7 +18020,14 @@
     }
    ],
    "first_investment": null,
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "San Francisco",
+    "country": "United States",
+    "lat": 37.77493,
+    "lon": -122.41942,
+    "from": "hq"
+   }
   },
   {
    "slug": "arcca-franquias",
@@ -17459,7 +18162,15 @@
    },
    "rounds": [],
    "first_investment": null,
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "Rio de Janeiro",
+    "country": "Brazil",
+    "state": "RJ",
+    "lat": -22.90642,
+    "lon": -43.18223,
+    "from": "hq"
+   }
   },
   {
    "slug": "hashdex",
@@ -17659,7 +18370,14 @@
     "confidence": "high",
     "source": "https://braziljournal.com/hashdex-levanta-series-a-com-valor-capital-softbank-coinbase"
    },
-   "follow_on": false
+   "follow_on": false,
+   "place": {
+    "city": "New York",
+    "country": "United States",
+    "lat": 40.71427,
+    "lon": -74.00597,
+    "from": "hq"
+   }
   },
   {
    "slug": "idwall",
@@ -17888,7 +18606,15 @@
     "confidence": "high",
     "source": "https://finsidersbrasil.com.br/noticias-sobre-fintechs/idwall-recebe-aporte-series-c-de-r-210-milhoes-para-novos-produtos-e-contratacoes/"
    },
-   "follow_on": false
+   "follow_on": false,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "isa-health",
@@ -18084,7 +18810,15 @@
     "confidence": "medium",
     "source": "https://braziljournal.com/a-isa-lab-esta-reinventando-os-exames-e-as-vacinas-a-domicilio"
    },
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "lexter",
@@ -18261,7 +18995,15 @@
     }
    ],
    "first_investment": null,
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "winnin",
@@ -18441,7 +19183,15 @@
     }
    ],
    "first_investment": null,
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "Rio de Janeiro",
+    "country": "Brazil",
+    "state": "RJ",
+    "lat": -22.90642,
+    "lon": -43.18223,
+    "from": "hq"
+   }
   },
   {
    "slug": "alude",
@@ -18592,7 +19342,15 @@
     }
    ],
    "first_investment": null,
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "kolors",
@@ -18763,7 +19521,14 @@
     }
    ],
    "first_investment": null,
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "Mexico City",
+    "country": "Mexico",
+    "lat": 19.42847,
+    "lon": -99.12766,
+    "from": "hq"
+   }
   },
   {
    "slug": "cannect",
@@ -18963,7 +19728,15 @@
     }
    ],
    "first_investment": null,
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "gabriel",
@@ -19195,7 +19968,15 @@
     "confidence": "high",
     "source": "https://braziljournal.com/a-gabriel-atraiu-o-softbank-business-plan-acabar-com-o-crime"
    },
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "menta",
@@ -19391,7 +20172,14 @@
     }
    ],
    "first_investment": null,
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "Buenos Aires",
+    "country": "Argentina",
+    "lat": -34.61315,
+    "lon": -58.37723,
+    "from": "hq"
+   }
   },
   {
    "slug": "neofin",
@@ -19578,7 +20366,15 @@
     "confidence": "high",
     "source": "https://finsidersbrasil.com.br/giro-noticias/neofin-que-automatiza-cobranca-com-ia-levanta-r-35-milhoes/"
    },
-   "follow_on": false
+   "follow_on": false,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "decade",
@@ -19742,7 +20538,15 @@
     "confidence": "medium",
     "source": "https://neofeed.com.br/startups/um-senhor-seed-money-de-us-85-milhoes-para-popularizar-o-wealth-management/"
    },
-   "follow_on": false
+   "follow_on": false,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "flow",
@@ -19915,7 +20719,15 @@
     "confidence": "high",
     "source": "https://startupi.com.br/flowcredi-capta-3-milhoes-pre-seed/"
    },
-   "follow_on": false
+   "follow_on": false,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "aro",
@@ -20079,7 +20891,15 @@
     "confidence": "high",
     "source": "https://neofeed.com.br/startups/a-tese-da-fintech-de-agente-para-credito-que-atraiu-onevc-e-17sigma/"
    },
-   "follow_on": false
+   "follow_on": false,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "fly-media",
@@ -20095,7 +20915,7 @@
      "source": "https://forbes.com.br/forbes-tech/2025/12/com-aporte-de-r-20-milhoes-flymedia-lanca-fabrica-de-influenciadores-feitos-por-ia/"
     },
     "long_description": {
-     "value": "Fly Media (written FlyMedia in the press) is an AI-native media company that creates synthetic influencers and characters and treats each one as an intellectual property (IP) that can be scaled globally, in the way Disney treats its characters. The characters are built with AI from their personality to the content they publish, are multilingual from birth, and are meant to run across platforms with a small team: the CEO says that one AI influencer lets the company make 100 creatives for a brand in a day, against about 10 for a human creator. The company says it does not sell hours of video or custom avatars to brands, because that would put a ceiling on the business; its main customer is the audience (B2C), with brand partnerships, licensing (notebook covers, the education sector) and communities as the way the IPs make money. Its site presents an internal production platform, Fly Studio, that takes a character from script to storyboard to finished video and feeds each piece's performance back into the character's profile; Fly Hub, a Discord community where AI creators take classes on virality and compete in paid championships; and a counter of cumulative views across its IPs (the site says more than one billion views and more than ten original IPs; these are company figures that change in real time). The founder is Victor Trindade, known as Eagle, who co-founded the Neagle and FOCO channels (23 million followers and over 5 billion views by his account), the influencer agency FANSTAR in 2021 and the Gen Z fintech NG.CASH, where he worked with Mario Augusto Sá, who is a co-founder of FlyMedia. In April 2026 he said the company had been an influencer agency for about ten years and an incubator of human creators, which he found unreliable because he could not control creators' motivation; the lesson led to the AI IP model. FlyMedia launched on 11 December 2025 with a R$20 million (about US$3.7 million) seed led by ONEVC with Big Bets, Alter Global, the a16z Scout Fund, Norte, Hypersphere, Verve, FJ Labs and individual investors including Fersen Lambranho. By April 2026 its first two characters had traction in under two months: Zuka, a talking football that reached 500 thousand followers in 40 days with no paid media and whose world also became a map in Fortnite, and Foka, an animal character who explains the conversations of X, launched a week after Big Brother Brasil 26 began and reached 60 thousand followers on Instagram. The money is meant to develop the first AI influencers, narrative universes and digital brands for several markets.",
+     "value": "Fly Media (written FlyMedia in the press) is an AI-native media company that creates synthetic influencers and characters and treats each one as an intellectual property (IP) that can be scaled globally, in the way Disney treats its characters. The characters are built with AI from their personality to the content they publish, are multilingual from birth, and are meant to run across platforms with a small team: the CEO says that one AI influencer lets the company make 100 creatives for a brand in a day, against about 10 for a human creator. The company says it does not sell hours of video or custom avatars to brands, because that would put a ceiling on the business; its main customer is the audience (B2C), with brand partnerships, licensing (notebook covers, the education sector) and communities as the way the IPs make money. Its site presents an internal production platform, Fly Studio, that takes a character from script to storyboard to finished video and feeds each piece's performance back into the character's profile; Fly Hub, a Discord community where AI creators take classes on virality and compete in paid championships; and a counter of cumulative views across its IPs (the site says more than one billion views and more than ten original IPs; these are company figures that change in real time). The founder is Victor Trindade, known as Eagle, who co-founded the Neagle and FOCO channels (23 million followers and over 5 billion views by his account), the influencer agency FANSTAR in 2021 and the Gen Z fintech NG.CASH, where he worked with Mario Augusto Sá, who is a co-founder of FlyMedia. In April 2026 he said the company had been an influencer agency for about ten years and an incubator of human creators, which he found unreliable because he could not control creators' motivation; the lesson led to the AI IP model. FlyMedia launched on 11 December 2025 with a R$20 million (about US$3.7 million) pre-seed led by ONEVC with Big Bets, Alter Global, the a16z Scout Fund, Norte, Hypersphere, Verve, FJ Labs and individual investors including Fersen Lambranho. By April 2026 its first two characters had traction in under two months: Zuka, a talking football that reached 500 thousand followers in 40 days with no paid media and whose world also became a map in Fortnite, and Foka, an animal character who explains the conversations of X, launched a week after Big Brother Brasil 26 began and reached 60 thousand followers on Instagram. The money is meant to develop the first AI influencers, narrative universes and digital brands for several markets.",
      "basis": "reported",
      "confidence": "medium",
      "source": "https://forbes.com.br/forbes-tech/2026/04/conheca-a-empresa-que-quer-transformar-o-creator-economy-na-nova-disney-da-ia/"
@@ -20111,6 +20931,18 @@
      "basis": "estimated",
      "confidence": "high",
      "source": "https://forbes.com.br/forbes-tech/2025/12/com-aporte-de-r-20-milhoes-flymedia-lanca-fabrica-de-influenciadores-feitos-por-ia/"
+    },
+    "hq": {
+     "value": "Miami, United States",
+     "basis": "reported",
+     "confidence": "medium",
+     "source": "https://www.webull.com/news/16030211849544704"
+    },
+    "hq_at_first_investment": {
+     "value": "São Paulo, Brazil",
+     "basis": "estimated",
+     "confidence": "high",
+     "source": "https://startups.com.br/negocios/fly-media-dos-fundadores-do-ng-cash-capta-us-10m/"
     },
     "year_founded": {
      "value": 2025,
@@ -20181,7 +21013,7 @@
    "rounds": [
     {
      "year": 2025,
-     "type": "seed",
+     "type": "pre_seed",
      "size_usd": 3580700,
      "norte": true,
      "co_investors": [
@@ -20197,11 +21029,32 @@
      "basis": "reported",
      "confidence": "high",
      "source": "https://startups.com.br/negocios/fundador-da-ng-cash-capta-r-20m-para-criar-influenciadores-feitos-por-ia/"
+    },
+    {
+     "year": 2026,
+     "type": "seed",
+     "size_usd": 10000000,
+     "norte": true,
+     "co_investors": [
+      "LiveMode (lead)",
+      "FJ Labs",
+      "Daphni",
+      "Alex Zubillaga",
+      "Big Bets",
+      "Maya Capital",
+      "Alter Global",
+      "Valutia",
+      "ONEVC",
+      "Paros Ventures"
+     ],
+     "basis": "reported",
+     "confidence": "medium",
+     "source": "https://ecosistemastartup.com/?p=138820"
     }
    ],
    "first_investment": {
     "year": 2025,
-    "type": "seed",
+    "type": "pre_seed",
     "size_usd": 3580700,
     "norte": true,
     "co_investors": [
@@ -20218,7 +21071,14 @@
     "confidence": "high",
     "source": "https://startups.com.br/negocios/fundador-da-ng-cash-capta-r-20m-para-criar-influenciadores-feitos-por-ia/"
    },
-   "follow_on": false
+   "follow_on": true,
+   "place": {
+    "city": "Miami",
+    "country": "United States",
+    "lat": 25.77427,
+    "lon": -80.19366,
+    "from": "hq"
+   }
   },
   {
    "slug": "inner-ai",
@@ -20401,7 +21261,15 @@
     "confidence": "high",
     "source": "https://www.baguete.com.br/noticias/inner-ai-capta-r-30-milhoes"
    },
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "bond",
@@ -20544,7 +21412,15 @@
     "confidence": "high",
     "source": "https://braziljournal.com/o-nome-da-startup-e-bond-ai-bond-para-pmes/"
    },
-   "follow_on": false
+   "follow_on": false,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "maggu",
@@ -20576,6 +21452,12 @@
      "basis": "estimated",
      "confidence": "high",
      "source": "https://startups.com.br/negocios/rodada-de-investimento/maggu-levanta-us-22m-para-levar-ia-ao-balcao-das-farmacias/"
+    },
+    "hq": {
+     "value": "São Paulo, Brazil",
+     "basis": "estimated",
+     "confidence": "medium",
+     "source": "https://brasilapi.com.br/api/cnpj/v1/51097462000100"
     },
     "year_founded": {
      "value": 2023,
@@ -20720,7 +21602,15 @@
     "confidence": "high",
     "source": "https://www.baguete.com.br/noticias/maggu-ai-capta-r-22-milhoes"
    },
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "legiti",
@@ -20897,7 +21787,15 @@
     "confidence": "high",
     "source": "https://braziljournal.com/legiti-diz-reduzir-a-fraude-no-ecommerce-detalhe-sem-perder-vendas-com-isso/"
    },
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "core-ai",
@@ -21074,7 +21972,15 @@
     "confidence": "high",
     "source": "https://braziljournal.com/core-ai-levanta-rodada-para-o-last-mile-do-credito-junto-com-os-baas/"
    },
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "datamint",
@@ -21204,7 +22110,15 @@
     }
    ],
    "first_investment": null,
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "Rio de Janeiro",
+    "country": "Brazil",
+    "state": "RJ",
+    "lat": -22.90642,
+    "lon": -43.18223,
+    "from": "hq"
+   }
   },
   {
    "slug": "palomma",
@@ -21391,7 +22305,14 @@
     "confidence": "medium",
     "source": "https://ecosistemastartup.com/?p=130571"
    },
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "Medellín",
+    "country": "Colombia",
+    "lat": 6.245,
+    "lon": -75.57151,
+    "from": "hq"
+   }
   },
   {
    "slug": "oasis",
@@ -21491,7 +22412,14 @@
    },
    "rounds": [],
    "first_investment": null,
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "New York",
+    "country": "United States",
+    "lat": 40.71427,
+    "lon": -74.00597,
+    "from": "hq"
+   }
   },
   {
    "slug": "akash",
@@ -21576,7 +22504,14 @@
    },
    "rounds": [],
    "first_investment": null,
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "Mexico City",
+    "country": "Mexico",
+    "lat": 19.42847,
+    "lon": -99.12766,
+    "from": "hq"
+   }
   },
   {
    "slug": "asteras",
@@ -21667,7 +22602,15 @@
    },
    "rounds": [],
    "first_investment": null,
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "Rio de Janeiro",
+    "country": "Brazil",
+    "state": "RJ",
+    "lat": -22.90642,
+    "lon": -43.18223,
+    "from": "hq"
+   }
   },
   {
    "slug": "cartsy",
@@ -21759,7 +22702,14 @@
    },
    "rounds": [],
    "first_investment": null,
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "New York",
+    "country": "United States",
+    "lat": 40.71427,
+    "lon": -74.00597,
+    "from": "hq"
+   }
   },
   {
    "slug": "hedix",
@@ -21851,7 +22801,15 @@
    },
    "rounds": [],
    "first_investment": null,
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "kapso",
@@ -22029,7 +22987,14 @@
     "confidence": "medium",
     "source": "https://dealroom.co/news/146622-kapso-raises-1-4m-seed-to-build-whatsapp-infrastructure-for-latam-develo/"
    },
-   "follow_on": false
+   "follow_on": false,
+   "place": {
+    "city": "Santiago",
+    "country": "Chile",
+    "lat": -33.45694,
+    "lon": -70.64827,
+    "from": "hq"
+   }
   },
   {
    "slug": "kayro",
@@ -22142,7 +23107,15 @@
    },
    "rounds": [],
    "first_investment": null,
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "manor",
@@ -22236,7 +23209,15 @@
    },
    "rounds": [],
    "first_investment": null,
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "Campinas",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -22.90556,
+    "lon": -47.06083,
+    "from": "hq"
+   }
   },
   {
    "slug": "nash",
@@ -22382,7 +23363,15 @@
     "confidence": "medium",
     "source": "https://nashadm.com.br/"
    },
-   "follow_on": false
+   "follow_on": false,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "sempre",
@@ -22489,7 +23478,15 @@
    },
    "rounds": [],
    "first_investment": null,
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "strattum",
@@ -22633,7 +23630,15 @@
     "confidence": "high",
     "source": "https://startups.com.br/negocios/inteligencia-artificial/com-us-32m-no-bolso-strattum-comeca-a-testar-mercado-internacional/"
    },
-   "follow_on": false
+   "follow_on": false,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "taicor",
@@ -22761,7 +23766,15 @@
    },
    "rounds": [],
    "first_investment": null,
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "Rio de Janeiro",
+    "country": "Brazil",
+    "state": "RJ",
+    "lat": -22.90642,
+    "lon": -43.18223,
+    "from": "hq"
+   }
   },
   {
    "slug": "backline",
@@ -22840,7 +23853,15 @@
    },
    "rounds": [],
    "first_investment": null,
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "khal",
@@ -22981,7 +24002,15 @@
    },
    "rounds": [],
    "first_investment": null,
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "Uberlândia",
+    "country": "Brazil",
+    "state": "MG",
+    "lat": -18.91861,
+    "lon": -48.27722,
+    "from": "hq"
+   }
   },
   {
    "slug": "fina",
@@ -23160,7 +24189,14 @@
     "confidence": "high",
     "source": "https://latamlist.com/venezuelan-fintech-fina-raises-1m-seed-round/amp/"
    },
-   "follow_on": false
+   "follow_on": false,
+   "place": {
+    "city": "Caracas",
+    "country": "Venezuela",
+    "lat": 10.48801,
+    "lon": -66.87919,
+    "from": "hq"
+   }
   },
   {
    "slug": "quantum",
@@ -23254,7 +24290,15 @@
    },
    "rounds": [],
    "first_investment": null,
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   },
   {
    "slug": "glue",
@@ -23346,7 +24390,15 @@
    },
    "rounds": [],
    "first_investment": null,
-   "follow_on": null
+   "follow_on": null,
+   "place": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "state": "SP",
+    "lat": -23.5475,
+    "lon": -46.63611,
+    "from": "hq"
+   }
   }
  ]
 }

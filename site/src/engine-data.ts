@@ -15,6 +15,7 @@ export function engineCompanyOf(c: SiteCompany, logoUrl: string): EngineCompany 
     status: statusOf(c),
     acquirer: c.fields.acquirer?.value,
     yearFounded: c.fields.year_founded?.value,
+    place: c.place ?? undefined,
   };
 }
 

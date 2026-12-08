@@ -38,8 +38,14 @@ describe("routes", () => {
     expect(parseHash("#/sector/", known)).toEqual({ kind: "lens", id: "sector" });
   });
 
-  it.each(["float", "fund", "sector", "status", "founding-year"])("resolves #/%s once its Lens is built", (id) => {
-    const built: Known = { ...known, lenses: LENSES.filter((l) => l.built).map((l) => l.id) };
+  const built: Known = { ...known, lenses: LENSES.filter((l) => l.built).map((l) => l.id) };
+
+  it.each(["float", "fund", "sector", "status", "founding-year", "place"])("resolves #/%s once its Lens is built", (id) => {
     expect(parseHash(`#/${id}`, built)).toEqual({ kind: "lens", id });
+  });
+
+  it("no longer knows #/country: the Lens is Place now", () => {
+    expect(parseHash("#/country", built)).toEqual(float);
+    expect(LENSES.map((l) => l.id)).not.toContain("country");
   });
 });

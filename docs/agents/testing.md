@@ -16,10 +16,10 @@ Tests go at these public seams and nowhere else, so `/tdd` need not ask again. T
 - **`first_investment`, `last_round`, `follow_on`** in `scripts/derive.py`: the views derived from a company's Rounds.
 - **`write_csv`** in `scripts/build_roster.py`: rebuilding the roster keeps the columns later steps filled in.
 - **`docs/data-model.md`**: a test checks that every value the check script allows is named in it.
-- **The site data builder** (Python): `data/` in, the site's one JSON file out. Tests check the contract with small CSVs in a temp folder: `{value, basis, confidence, source}` per field, Sector from the mapping, missing fields absent, Rounds with Norte's participation, refusal when the check fails.
+- **The site data builder** (Python): `data/` in, the site's one JSON file out. Tests check the contract with small CSVs in a temp folder: `{value, basis, confidence, source}` per field, Sector from the mapping, missing fields absent, Rounds with Norte's participation, each company's resolved place and the field it came from (or none), refusal when the check fails.
 - **The logo circle renderer** (Python): source image + `logo_crop` + `logo_background` in, a 512px circle out. Tested on tiny generated images (transparent corners, fill behind the mark, wordmarks fitted, same inputs give the same output). The logo studio's save goes through it.
 - **`save_choice`** in `tools/logo-studio/serve.py`: only `logo_crop` and `logo_background` change, the write is atomic, bad input or an unrenderable logo leaves the CSV untouched, and the circle is rendered.
-- **Lens layout** (TypeScript, Vitest): a pure function from companies, Lens and viewport to one target per Logo dot, the stage height, the titles and labels, and the balls (Float, Fund, Sector, Status and Founding year so far).
+- **Lens layout** (TypeScript, Vitest): a pure function from companies, Lens and viewport to one target per Logo dot, the stage height, the titles and labels, and the balls (Float, Fund, Sector, Status and Founding year so far); for Place also the Clusters, the camera and the HQ-unknown tray.
 - **Routes** (TypeScript, Vitest): hash address to app state and back; unknown or unbuilt addresses resolve to Float.
 - Physics feel, Pixi rendering and Svelte views are not unit-tested; they are checked in the browser at about 1500px and 320px with the `run` skill.
 - `npm run typecheck` does not check `.svelte` files (svelte-check does not yet support TypeScript 7), so keep Svelte components thin.

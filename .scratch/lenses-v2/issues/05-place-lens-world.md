@@ -4,12 +4,12 @@
 
 **Blocked by:** 03 (Place table and spelling fixes)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Site data builder tests: fallback order, source field recorded, unplaced marked, coordinates and state taken from the place table
-- [ ] Lens layout tests (world level): one Cluster per country with 3 or more, dots for countries with fewer, folded dots target their Cluster's center, radius grows with the square root of the count, camera bounds frame every placed company, unplaced companies go to the tray
-- [ ] Route tests: `#/place` resolves; `#/country` is no longer a Lens
-- [ ] Engine gains a camera and folded dots; no Logo dot is created or destroyed
-- [ ] World map TopoJSON bundled and drawn with d3-geo
-- [ ] Intro zoom, skipped under reduced motion
-- [ ] Checked in the browser at about 1500px and 320px
+- [x] Site data builder tests: fallback order, source field recorded, unplaced marked, coordinates and state taken from the place table
+- [x] Lens layout tests (world level): one Cluster per country with 3 or more, dots for countries with fewer, folded dots target their Cluster's center, radius grows with the square root of the count, camera bounds frame every placed company, unplaced companies go to the tray
+- [x] Route tests: `#/place` resolves; `#/country` is no longer a Lens
+- [x] Engine gains a camera and folded dots; no Logo dot is created or destroyed
+- [x] World map TopoJSON bundled and drawn with d3-geo
+- [x] Intro zoom, skipped under reduced motion
+- [x] Checked in the browser at about 1500px and 320px

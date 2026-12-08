@@ -6,7 +6,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 
 from build_site_data import build  # noqa: E402
-from test_check_data import ALPHA, HEADER, HEADERS, SAO_PAULO, touch_logos, write  # noqa: E402
+from test_check_data import ALPHA, HEADER, HEADERS, MEXICO_CITY, SAO_PAULO, touch_logos, write  # noqa: E402
 
 
 def make_data(directory, companies):
@@ -192,6 +192,48 @@ class BuildSiteDataTest(unittest.TestCase):
             (Path(d) / "site/logos/missing.svg").unlink()
             with self.assertRaises(SystemExit):
                 build(d, d)
+
+
+
+
+class PlaceTest(unittest.TestCase):
+    """Each company's place: HQ now, else HQ at first investment, else Founding place, else unplaced."""
+
+    def place(self, claims):
+        with tempfile.TemporaryDirectory() as d:
+            make_data(d, [ALPHA])
+            write(d, "claims.csv", [HEADERS["claims"], *claims])
+            write(d, "places.csv", [HEADERS["places"], SAO_PAULO, MEXICO_CITY])
+            return build(d, d)["companies"][0]["place"]
+
+    def claim(self, field, value):
+        return f'Alpha,{field},"{value}",https://alpha.com/about,reported,high,'
+
+    def test_hq_now_wins_and_coordinates_and_state_come_from_the_place_table(self):
+        place = self.place([
+            self.claim("founding_place", "Mexico City, Mexico"),
+            self.claim("hq_at_first_investment", "Mexico City, Mexico"),
+            self.claim("hq", "São Paulo, Brazil"),
+        ])
+        self.assertEqual(place, {"city": "São Paulo", "country": "Brazil", "state": "SP", "lat": -23.5475, "lon": -46.63611, "from": "hq"})
+
+    def test_hq_at_first_investment_comes_next(self):
+        place = self.place([self.claim("founding_place", "São Paulo, Brazil"), self.claim("hq_at_first_investment", "Mexico City, Mexico")])
+        self.assertEqual(place, {"city": "Mexico City", "country": "Mexico", "lat": 19.42847, "lon": -99.12766, "from": "hq_at_first_investment"})
+
+    def test_founding_place_comes_last(self):
+        place = self.place([self.claim("founding_place", "Mexico City, Mexico")])
+        self.assertEqual(place["city"], "Mexico City")
+        self.assertEqual(place["from"], "founding_place")
+
+    def test_a_company_with_none_is_unplaced(self):
+        self.assertIsNone(self.place([]))
+
+    def test_founding_place_ships_as_a_field(self):
+        with tempfile.TemporaryDirectory() as d:
+            make_data(d, [ALPHA])
+            write(d, "claims.csv", [HEADERS["claims"], self.claim("founding_place", "São Paulo, Brazil")])
+            self.assertEqual(build(d, d)["companies"][0]["fields"]["founding_place"]["value"], "São Paulo, Brazil")
 
 
 if __name__ == "__main__":

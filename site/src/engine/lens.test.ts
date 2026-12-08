@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { layoutLens, type LensCompany, type Status, type Viewport } from "./lens";
+import { layoutLens, type LensCompany, type Place, type Status, type Viewport } from "./lens";
 import { SECTORS } from "../sectors";
 import { dot } from "./config";
+import { project } from "./place";
 
 const insets = { top: 0, right: 0, bottom: 0, left: 0 };
 const sizes = [22, 19, 14, 14, 10, 10, 8, 8, 7, 7, 4, 4, 3]; // the real Sector counts
@@ -285,5 +286,158 @@ describe("Founding year Lens layout", () => {
       const step = at(viewport, "2026", axis) - at(viewport, "2025", axis);
       expect(at(viewport, "Unknown", axis) - at(viewport, "2026", axis)).toBeGreaterThan(step);
     }
+  });
+});
+
+describe("Place Lens layout: world level", () => {
+  // The real spread: 97 in Brazil, 11 in the United States, 8 in Argentina, 5 each in Colombia and Mexico,
+  // one each in France, Chile and Venezuela, and one company with no known place.
+  const city = (country: string, name: string, lat: number, lon: number, state?: string): Place => ({ country, city: name, state, lat, lon });
+  const SP = city("Brazil", "São Paulo", -23.55, -46.64, "SP");
+  const BH = city("Brazil", "Belo Horizonte", -19.92, -43.94, "MG");
+  const NY = city("United States", "New York", 40.71, -74.01);
+  const SF = city("United States", "San Francisco", 37.77, -122.42);
+  const BA = city("Argentina", "Buenos Aires", -34.61, -58.38);
+  const BOG = city("Colombia", "Bogotá", 4.61, -74.08);
+  const MEX = city("Mexico", "Mexico City", 19.43, -99.13);
+  const PARIS = city("France", "Paris", 48.85, 2.35);
+  const SCL = city("Chile", "Santiago", -33.46, -70.65);
+  const CCS = city("Venezuela", "Caracas", 10.49, -66.88);
+  const spread: [Place | undefined, number][] = [
+    [SP, 90], [BH, 7], [NY, 6], [SF, 5], [BA, 8], [BOG, 5], [MEX, 5], [PARIS, 1], [SCL, 1], [CCS, 1], [undefined, 1],
+  ];
+  const places = spread.flatMap(([p, n]) => Array<Place | undefined>(n).fill(p));
+  const placed: LensCompany[] = companies.map((c, i) => ({ ...c, place: places[i] }));
+  const dist = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.hypot(a.x - b.x, a.y - b.y);
+
+  it.each([desktop, phone])("gives one numbered Cluster per country with 3 or more companies", (viewport) => {
+    const { clusters } = layoutLens("place", placed, viewport);
+    expect(clusters!.map((c) => [c.label, c.count]).sort()).toEqual([
+      ["Argentina", 8], ["Brazil", 97], ["Colombia", 5], ["Mexico", 5], ["United States", 11],
+    ]);
+    for (const c of clusters!) expect(c.ids).toHaveLength(c.count);
+  });
+
+  it.each([desktop, phone])("shows the Logo dots of a country with 1 or 2 companies, each with its own target", (viewport) => {
+    const two = placed.map((c, i) => (i === 0 || i === 1 ? { ...c, place: PARIS } : c)); // Paris now holds 3: still a Cluster
+    const pair = placed.map((c, i) => (i === 1 ? { ...c, place: SCL } : c)); // Chile now holds 2
+    expect(layoutLens("place", two, viewport).clusters!.map((c) => c.label)).toContain("France");
+    const { targets, clusters } = layoutLens("place", pair, viewport);
+    expect(clusters!.map((c) => c.label)).not.toContain("Chile");
+    const chile = pair.flatMap((c, i) => (c.place === SCL ? [i] : []));
+    expect(chile).toHaveLength(2);
+    for (const i of chile) expect(clusters!.some((c) => c.ids.includes(i))).toBe(false);
+    expect(dist(targets[chile[0]]!, targets[chile[1]]!)).toBeGreaterThanOrEqual(2 * (viewport === phone ? dot.radiusPhone : dot.radiusDesktop));
+  });
+
+  it.each([desktop, phone])("folds each Cluster's dots into it: they target its center", (viewport) => {
+    const { targets, clusters } = layoutLens("place", placed, viewport);
+    for (const c of clusters!) for (const i of c.ids) expect(targets[i]).toEqual({ x: c.x, y: c.y });
+  });
+
+  it("grows a Cluster's radius with the square root of its count", () => {
+    // 3, 12 and 48 companies: square roots √3, 2√3 and 4√3, so the second step is twice the first.
+    const sized = companies.map((c, i) => ({ ...c, place: i < 3 ? SCL : i < 15 ? BOG : i < 63 ? SP : undefined }));
+    const r = (country: string) => layoutLens("place", sized, desktop).clusters!.find((c) => c.label === country)!.radius;
+    expect(r("Brazil") - r("Colombia")).toBeCloseTo(2 * (r("Colombia") - r("Chile")), 6);
+    expect(r("Chile")).toBeGreaterThan(dot.radiusDesktop);
+  });
+
+  it.each([desktop, phone])("frames every placed company: all Clusters and dots sit inside the free area", (viewport) => {
+    const { targets, clusters } = layoutLens("place", placed, viewport);
+    const { width, height, insets } = viewport;
+    const r = viewport === phone ? dot.radiusPhone : dot.radiusDesktop;
+    const circles = [...clusters!.map((c) => ({ x: c.x, y: c.y, radius: c.radius })),
+      ...targets.flatMap((t, i) => (t && placed[i].place ? [{ ...t, radius: r }] : []))];
+    for (const c of circles) {
+      expect(c.x - c.radius).toBeGreaterThanOrEqual(insets.left);
+      expect(c.x + c.radius).toBeLessThanOrEqual(width - insets.right);
+      expect(c.y - c.radius).toBeGreaterThanOrEqual(insets.top);
+      expect(c.y + c.radius).toBeLessThanOrEqual(height - insets.bottom);
+    }
+    // The camera itself puts every placed company's own point on screen, inside the free area.
+    const { camera } = layoutLens("place", placed, viewport);
+    for (const c of placed.filter((c) => c.place)) {
+      const p = project(c.place!.lon, c.place!.lat);
+      const x = p.x * camera!.k + camera!.x, y = p.y * camera!.k + camera!.y;
+      expect(x).toBeGreaterThanOrEqual(insets.left);
+      expect(x).toBeLessThanOrEqual(width - insets.right);
+      expect(y).toBeGreaterThanOrEqual(insets.top);
+      expect(y).toBeLessThanOrEqual(height - insets.bottom);
+    }
+    // Paris stays in the frame, so the frame spans the Atlantic: São Paulo and Paris both on screen, far apart.
+    const paris = targets[placed.findIndex((c) => c.place === PARIS)]!;
+    expect(paris.x).toBeGreaterThan(clusters!.find((c) => c.label === "Brazil")!.x);
+  });
+
+  it.each([desktop, phone])("puts the companies with no place in a titled HQ-unknown tray in a corner", (viewport) => {
+    const { targets, tray, decorations } = layoutLens("place", placed, viewport);
+    const i = placed.findIndex((c) => !c.place);
+    expect(tray).toBeDefined();
+    expect(dist(targets[i]!, tray!)).toBeLessThan(viewport === phone ? 40 : 60);
+    expect(decorations.map((d) => d.text)).toContain("HQ unknown · 1");
+    expect(layoutLens("place", placed.filter((c) => c.place), viewport).tray).toBeUndefined();
+  });
+
+  it.each([desktop, phone])("names each country with companies right beside its Cluster or its dots", (viewport) => {
+    const { decorations, clusters, targets } = layoutLens("place", placed, viewport);
+    const names = ["Argentina", "Brazil", "Chile", "Colombia", "France", "Mexico", "United States", "Venezuela"];
+    expect(decorations.map((d) => d.text).filter((t) => !t.startsWith("HQ unknown")).sort()).toEqual(names);
+    const near = (name: string, p: { x: number; y: number }, reach: number) => {
+      const d = decorations.find((x) => x.text === name)!;
+      expect(dist({ x: d.x, y: d.y - 9 }, p), name).toBeLessThan(reach + name.length * 4 + 30);
+    };
+    const brazil = clusters!.find((c) => c.label === "Brazil")!;
+    near("Brazil", brazil, brazil.radius);
+    near("France", targets[placed.findIndex((c) => c.place === PARIS)]!, viewport === phone ? dot.radiusPhone : dot.radiusDesktop);
+  });
+
+  it("puts a name below its Cluster when there is room", () => {
+    const { decorations, clusters } = layoutLens("place", placed, desktop);
+    const brazil = clusters!.find((c) => c.label === "Brazil")!;
+    const label = decorations.find((d) => d.text === "Brazil")!;
+    expect(label.x).toBeCloseTo(brazil.x);
+    expect(label.y).toBeGreaterThan(brazil.y + brazil.radius);
+  });
+
+  it.each([desktop, phone])("keeps every country name off the Clusters (Venezuela's dot sits right by Colombia's)", (viewport) => {
+    const { decorations, clusters } = layoutLens("place", placed, viewport);
+    for (const d of decorations) {
+      // The name's box: about 8px per letter wide, 18px tall, anchored at its bottom middle.
+      const box = { x0: d.x - d.text.length * 4, x1: d.x + d.text.length * 4, y0: d.y - 18, y1: d.y };
+      for (const c of clusters!) {
+        const nx = Math.max(box.x0, Math.min(c.x, box.x1)), ny = Math.max(box.y0, Math.min(c.y, box.y1));
+        expect(Math.hypot(nx - c.x, ny - c.y), `${d.text} on ${c.label}`).toBeGreaterThanOrEqual(c.radius);
+      }
+    }
+  });
+
+  it.each([desktop, phone])("keeps Clusters, loose dots and the tray apart (Argentina's Cluster sits right by Brazil's)", (viewport) => {
+    const { clusters, targets, tray } = layoutLens("place", placed, viewport);
+    const r = viewport === phone ? dot.radiusPhone : dot.radiusDesktop;
+    const loose = targets.filter((_, i) => placed[i].place && !clusters!.some((c) => c.ids.includes(i))).map((t) => ({ ...t!, radius: r }));
+    const circles = [...clusters!, ...loose, { ...tray!, radius: r }];
+    circles.forEach((a, i) => circles.slice(i + 1).forEach((b) => expect(dist(a, b)).toBeGreaterThanOrEqual(a.radius + b.radius)));
+  });
+
+  it.each([desktop, phone])("keeps country names off one another and off the loose dots", (viewport) => {
+    const { decorations, clusters, targets } = layoutLens("place", placed, viewport);
+    const r = viewport === phone ? dot.radiusPhone : dot.radiusDesktop;
+    const boxes = decorations.map((d) => ({ text: d.text, x0: d.x - d.text.length * 4, x1: d.x + d.text.length * 4, y0: d.y - 16, y1: d.y }));
+    boxes.forEach((a, i) =>
+      boxes.slice(i + 1).forEach((b) => expect(a.x1 <= b.x0 || b.x1 <= a.x0 || a.y1 <= b.y0 || b.y1 <= a.y0, `${a.text} on ${b.text}`).toBe(true)),
+    );
+    const loose = targets.filter((_, i) => placed[i].place && !clusters!.some((c) => c.ids.includes(i)));
+    for (const a of boxes)
+      for (const t of loose) {
+        const nx = Math.max(a.x0, Math.min(t!.x, a.x1)), ny = Math.max(a.y0, Math.min(t!.y, a.y1));
+        expect(Math.hypot(nx - t!.x, ny - t!.y), `${a.text} on a dot`).toBeGreaterThanOrEqual(r);
+      }
+  });
+
+  it.each([desktop, phone])("gives every dot a target and keeps a stage the size of the viewport", (viewport) => {
+    const layout = layoutLens("place", placed, viewport);
+    expect(layout.targets.every((t) => t !== null)).toBe(true);
+    expect([layout.stageWidth, layout.stageHeight]).toEqual([viewport.width, viewport.height]);
   });
 });
