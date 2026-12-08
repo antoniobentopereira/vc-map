@@ -23,7 +23,7 @@ CLAIM_COLUMNS = ["company", "field", "value", "source_url", "basis", "confidence
 SECTOR_COLUMNS = ["sub_sector", "sector"]
 PLACE_COLUMNS = ["city", "country", "state", "latitude", "longitude", "source_url"]
 # Claim fields whose value is a place ("City, Country"); each value needs a row in places.csv.
-PLACE_FIELDS = ["hq", "hq_at_first_investment"]
+PLACE_FIELDS = ["hq", "hq_at_first_investment", "founding_place"]
 # The 27 Brazilian federative units, by their two-letter code (the state column; the site's address uses it).
 BRAZILIAN_STATES = [
     "AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA", "MT", "MS", "MG", "PA",
@@ -52,6 +52,7 @@ SINGLE_VALUE_FIELDS = [
     "sub_sector",
     "hq",
     "hq_at_first_investment",
+    "founding_place",
     "year_founded",
     "status",
     "business_model",

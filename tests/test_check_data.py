@@ -257,8 +257,8 @@ class ClaimValueTest(Assertions):
         self.valid("business_model", "b2b", "b2c", "b2b2c")
         self.invalid("business_model", "B2B", "business_model 'B2B'")
 
-    def test_hq_is_city_comma_country(self):
-        for field in ("hq", "hq_at_first_investment"):
+    def test_place_fields_are_city_comma_country(self):
+        for field in ("hq", "hq_at_first_investment", "founding_place"):
             self.valid(field, "São Paulo, Brazil", "Mexico City, Mexico")
             self.invalid(field, "São Paulo", "must look like 'City, Country'")
             self.invalid(field, "São Paulo,Brazil", "must look like 'City, Country'")
@@ -432,12 +432,13 @@ class DocsMatchCodeTest(unittest.TestCase):
 
 
 class PlacesTest(Assertions):
-    def test_hq_values_with_a_place_row_pass(self):
-        claims = [claim("hq", "São Paulo, Brazil"), claim("hq_at_first_investment", "Mexico City, Mexico")]
+    def test_place_values_with_a_place_row_pass(self):
+        claims = [claim("hq", "São Paulo, Brazil"), claim("hq_at_first_investment", "Mexico City, Mexico"),
+                  claim("founding_place", "São Paulo, Brazil")]
         self.assertEqual(run(claims=claims, places=[SAO_PAULO, MEXICO_CITY]), [])
 
-    def test_hq_without_a_place_row_is_refused(self):
-        for field in ("hq", "hq_at_first_investment"):
+    def test_place_value_without_a_place_row_is_refused(self):
+        for field in ("hq", "hq_at_first_investment", "founding_place"):
             self.assertOneError(run(claims=[claim(field, "Sao Paulo, Brazil")], places=[SAO_PAULO]),
                                 f"{field} 'Sao Paulo, Brazil' has no row in places.csv", line=2)
 

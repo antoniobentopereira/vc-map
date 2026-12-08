@@ -46,6 +46,7 @@ Rules for every Claim:
 | `sub_sector` | A detailed label, such as `Industrial predictive maintenance`. It must be listed in `sectors.csv` first, so labels are reused rather than reworded. |
 | `hq` | Current headquarters, as `City, Country` (country name in English). HQ is where the company says its headquarters is; legal incorporation (such as a US holding company) never counts. |
 | `hq_at_first_investment` | HQ when Norte first invested, same format. |
+| `founding_place` | Where the company started, same format as `hq`: the city where its founders began work. Researched only when neither `hq` nor `hq_at_first_investment` could be found; the map then places the company there. May be Estimated (for example from the founders' city when the company started, or its first registered seat), with the reasoning in the note. |
 | `year_founded` | A four-digit year: the start of work, the earliest year the company itself counts as a working company. It can precede legal registration; give the registration date in the note when it differs. |
 | `status` | Operating status (table below). |
 | `business_model` | `b2b`, `b2c` or `b2b2c`. |
@@ -111,7 +112,7 @@ Columns: `sub_sector, sector`. Each sub-sector appears once. `sector` is require
 
 Columns: `city, country, state, latitude, longitude, source_url`. One row per place a company is placed at; the map reads its coordinates from here.
 
-- A row matches the Claim value `City, Country` exactly (`São Paulo` + `Brazil` is `São Paulo, Brazil`). Every `hq` and `hq_at_first_investment` value must have a row, so one city is one place and is spelled one way.
+- A row matches the Claim value `City, Country` exactly (`São Paulo` + `Brazil` is `São Paulo, Brazil`). Every `hq`, `hq_at_first_investment` and `founding_place` value must have a row, so one city is one place and is spelled one way.
 - `city` and `country` are the spelling the Claims use: GeoNames' name with its accents, and the country in English. A place appears once, even ignoring case and accents.
 - `state` is the Brazilian state's two-letter code for every place in Brazil, and empty everywhere else: AC, AL, AP, AM, BA, CE, DF, ES, GO, MA, MT, MS, MG, PA, PB, PR, PE, PI, RJ, RN, RS, RO, RR, SC, SP, SE, TO.
 - `latitude` (from -90 to 90) and `longitude` (from -180 to 180) are decimal degrees with a dot.

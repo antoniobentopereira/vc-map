@@ -4,7 +4,7 @@ Usage:
     python scripts/fill_places.py path/to/cities15000.txt
 
 Download cities15000.zip from https://download.geonames.org/export/dump/ and unzip it; no web geocoding
-service is called. Every HQ and HQ at first investment value in claims.csv that has no row in places.csv
+service is called. Every HQ, HQ at first investment and Founding place value in claims.csv that has no row in places.csv
 yet gets one: the most populous GeoNames city of that name in that country, with its coordinates, its
 Brazilian state (for Brazil) and its GeoNames page as the Source. Existing rows are kept as they are.
 
