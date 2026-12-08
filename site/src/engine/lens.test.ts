@@ -34,7 +34,18 @@ describe("Fund Lens layout", () => {
     expect(layout.targets).toHaveLength(130);
     expect(layout.targets.every((t) => t !== null)).toBe(true);
     expect(layout.decorations.map((d) => d.text)).toEqual(["Fund I · 79", "Fund II · 51"]);
-    expect(layout.stageHeight).toBe(viewport.height);
+  });
+
+  it("fits one screen on desktop and scrolls on a phone, keeping both balls clear of the bars", () => {
+    expect(layoutLens("fund", companies, desktop).stageHeight).toBe(desktop.height);
+    const { balls, stageHeight, stageWidth } = layoutLens("fund", companies, phone);
+    expect(stageHeight).toBeGreaterThan(phone.height);
+    for (const b of balls) {
+      expect(b.x - b.radius).toBeGreaterThanOrEqual(phone.insets.left);
+      expect(b.x + b.radius).toBeLessThanOrEqual(stageWidth - phone.insets.right);
+      expect(b.y - b.radius).toBeGreaterThan(phone.insets.top);
+      expect(b.y + b.radius).toBeLessThanOrEqual(stageHeight - phone.insets.bottom);
+    }
   });
 
   it("puts the Funds side by side on a wide viewport and stacked on a tall one", () => {

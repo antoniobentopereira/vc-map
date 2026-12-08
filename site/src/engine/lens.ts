@@ -39,7 +39,7 @@ export function layoutLens(lens: LensId, companies: LensCompany[], viewport: Vie
     case "float":
       return { targets: Array<null>(companies.length).fill(null), stageHeight: viewport.height, stageWidth: viewport.width, scrollLeft: 0, decorations: [], balls: [] };
     case "fund":
-      return layoutBalls(companies.map((c) => c.fund), (key) => `Fund ${key}`, viewport);
+      return layoutGroups(companies.map((c) => `Fund ${c.fund}`), FUNDS, viewport);
     case "sector":
       return layoutGroups(companies.map((c) => c.sector), SECTORS, viewport);
     case "status":
@@ -47,6 +47,8 @@ export function layoutLens(lens: LensId, companies: LensCompany[], viewport: Vie
   }
 }
 
+/** The Funds, in the order ties keep. */
+const FUNDS: Group[] = [{ name: "Fund I" }, { name: "Fund II" }];
 /** The Status Lens groups, in the order ties keep. They have no icons. */
 const STATUS_GROUPS: Group[] = ["Stealth", "Active (independent)", "Active (acquired)", "Inactive", "Closed"].map((name) => ({ name }));
 const STATUS_LABELS: Record<Exclude<Status, "active">, string> = { stealth: "Stealth", inactive: "Inactive", closed: "Closed" };
@@ -57,35 +59,6 @@ function statusGroupOf(c: LensCompany): string {
   return STATUS_LABELS[c.status];
 }
 
-/** One ball per group, side by side on a wide viewport and stacked on a tall one; dots on a sunflower spiral. */
-function layoutBalls(keys: string[], title: (key: string) => string, viewport: Viewport): LensLayout {
-  const { width, height, insets } = viewport;
-  const W = width - insets.left - insets.right;
-  const H = height - insets.top - insets.bottom;
-  const horizontal = W >= H;
-  const cell = (deviceOf(viewport) === "phone" ? dot.radiusPhone : dot.radiusDesktop) + physics.collidePad;
-  const groups = [...new Set(keys)].sort();
-  const members = new Map(groups.map((g) => [g, keys.flatMap((k, i) => (k === g ? [i] : []))]));
-  const targets: (Point | null)[] = Array(keys.length).fill(null);
-  const decorations: Decoration[] = [];
-  const balls: Ball[] = [];
-  groups.forEach((g, gi) => {
-    const frac = (gi + 0.5) / groups.length;
-    const cx = insets.left + (horizontal ? W * frac : W / 2);
-    const cy = insets.top + (horizontal ? H / 2 : H * frac) + 14;
-    const ids = members.get(g)!;
-    ids.forEach((id, k) => {
-      const angle = k * 2.39996; // golden angle
-      const r = cell * 1.05 * Math.sqrt(k + 0.5);
-      targets[id] = { x: cx + Math.cos(angle) * r, y: cy + Math.sin(angle) * r };
-    });
-    const ballRadius = cell * Math.sqrt(ids.length) * 1.05;
-    decorations.push({ text: `${title(g)} · ${ids.length}`, x: cx, y: cy - ballRadius - 10 });
-    balls.push({ key: g, x: cx, y: cy, radius: ballRadius });
-  });
-  return { targets, stageHeight: height, stageWidth: width, scrollLeft: 0, decorations, balls };
-}
-
 /** Space a ball's icon and title take above it. */
 const TITLE_BLOCK = 54;
 /** Empty space kept at each side of a packed stage. */
@@ -93,7 +66,7 @@ const SIDE_MARGIN: Record<Device, number> = { desktop: 24, phone: 8 };
 const GOLDEN_ANGLE = 2.39996;
 
 /**
- * One ball per group (a Sector, a Status group), sized by its company count; empty groups are left out. A wide viewport lines the balls up in one row (the stage
+ * One ball per group (a Fund, a Sector, a Status group), sized by its company count; empty groups are left out. A wide viewport lines the balls up in one row (the stage
  * extends right and pans when the row is wider than the screen); a phone stacks them in one column on a taller stage (and a wider one when a ball is wider than the screen).
  */
 function layoutGroups(keys: string[], known: readonly Group[], viewport: Viewport): LensLayout {
